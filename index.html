@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormwater Infiltration Workbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Kindred Hydro branding (kindredhydro.com): navy #283878 accent, logo navy #002E5E and green #00943D,
+   Playfair Display headings, Open Sans text, navy uppercase tagline strip, white header with logo, light navy tint panels.
+   Workbook cues kept: yellow cells are inputs, blue cells are pick-lists, results in ink. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10131c);--ink:light-dark(#1b1b1b,#e7e9f0);--mut:light-dark(#595959,#a0a6b6);--line:light-dark(#dcdfea,#2a3042);--panel:light-dark(#f2f3fb,#171b28);--pr:light-dark(#283878,#9fb0ef);--prd:#283878;--pra:#1a2656;--kg:#00943d;--kn:#002e5e;--cm:light-dark(#c1121f,#ff6b72);--inp:light-dark(#fff7d1,#2b2612);--sel:light-dark(#e6e9f7,#1b2440);--band:light-dark(rgba(193,18,31,.08),rgba(255,107,114,.12));--ssb:light-dark(rgba(16,19,26,.07),rgba(230,234,240,.09));--fl:light-dark(#d0101e,#ff5a64)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 'Open Sans',Arial,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:'Playfair Display',Georgia,serif;font-weight:400}
+h3{font-weight:600}
+.tag{background:var(--prd);color:#fff;text-align:center;text-transform:uppercase;letter-spacing:.125em;font-size:12px;line-height:1.5;padding:6px max(3vw,16px)}
+header{background:var(--bg);color:var(--ink);padding:16px max(3vw,16px) 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:inline-flex;height:46px;flex:none;text-decoration:none;background:#fff;border-radius:2px}
+.logo img{height:46px;width:auto;display:block}
+.logo .wm{display:none;font:700 22px/1 'Open Sans',Arial,sans-serif;align-items:stretch;border:3px solid var(--kn)}
+.logo .wm b{color:var(--kg);background:#fff;padding:9px 8px 8px}.logo .wm i{font-style:normal;color:#fff;background:var(--kn);padding:9px 8px 8px}
+.logo.noimg img{display:none}.logo.noimg .wm{display:inline-flex}
+.brand .sep{width:1px;align-self:stretch;background:var(--line)}
+.hd1{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(24px,3vw,32px);line-height:1.1;letter-spacing:.02em;margin:0 0 4px;color:var(--ink)}
+#pname{background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--mut);font:inherit;font-size:16px;width:min(460px,80vw);padding:2px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools button,.tools label.b{flex:none;background:transparent;color:var(--pr);border:1px solid var(--pr);border-radius:0;text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:600}
+.tools button:hover,.tools label.b:hover{background:var(--prd);color:#fff}
+.mode{display:flex;border:1px solid rgba(255,255,255,.35);border-radius:6px;overflow:hidden}
+.mode label{position:relative;padding:9px 12px;cursor:pointer;font-size:14px;white-space:nowrap}
+.mode input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.mode label:has(input:checked){background:#fff;color:var(--prd);font-weight:600}
+.mode label:has(input:focus-visible){outline:2px solid #fff}
+nav{display:flex;gap:4px;margin-top:14px;overflow-x:auto}
+nav a{flex:none;color:var(--pr);text-decoration:none;padding:10px 14px;border-bottom:3px solid transparent;white-space:nowrap;font-size:14px}
+nav a:hover{border-bottom-color:var(--line)}
+nav a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--prd)}
+nav a:focus-visible{outline:2px solid var(--pr)}
+footer.site{border-top:1px solid var(--line);padding:22px max(3vw,16px) 28px;text-align:center;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.083em}
+footer.site a{color:var(--pr)}
+#view{padding:20px max(3vw,16px) 48px;max-width:1440px;margin:0 auto}
+h2{font-size:22px;line-height:1.15;margin:0 0 6px}
+h3{font-size:17px;margin:0 0 10px;display:flow-root;line-height:1.35}
+h3>button,h3>.btns{float:right;margin:0 0 6px 8px}
+h4{margin:0 0 6px;font-size:15px}
+.mut{color:var(--mut);font-size:14px;margin:4px 0 10px}
+button,label.file,label.b{font:inherit;font-size:14px;min-height:40px;padding:8px 14px;border-radius:2px;border:1px solid var(--pr);background:var(--pr);color:var(--bg);cursor:pointer;display:inline-flex;align-items:center}
+button.ghost,label.file{background:transparent;color:var(--pr)}
+button.s{min-height:34px;padding:4px 10px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--cm);outline-offset:2px}
+label.file input,label.b input{display:none}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--inp);width:100%}
+select{background:var(--sel)}
+.wsel{position:relative;display:block;width:100%}
+.wsel .wtx{display:block;min-height:36px;padding:6px 26px 6px 8px;border:1px solid var(--line);border-radius:4px;background:var(--sel);white-space:normal;overflow-wrap:break-word;line-height:1.35;font-size:16px}
+.wsel::after{content:"▾";position:absolute;right:9px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--ink)}
+.wsel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.wsel:focus-within .wtx{outline:2px solid var(--pr);outline-offset:1px}
+input:disabled{background:transparent}
+textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.split{display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);gap:24px;align-items:start}
+.side{position:sticky;top:12px;display:grid;gap:6px}
+.side h2{font-size:18px}
+.ti{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:10px 12px;min-height:56px}
+.ti span{display:grid;font-weight:600}
+.ti small{font-weight:400;color:var(--mut);font-size:13px}
+.ti b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:18px}
+.ti em{font-style:normal;font-size:12px;color:var(--mut)}
+.ti.on{border-color:var(--pr);box-shadow:inset 4px 0 0 var(--pr)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.th{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.kbh{display:flex;align-items:baseline;gap:8px;margin-left:auto;margin-right:12px}
+.kbh span{font-size:14px;color:var(--mut)}
+.kbh b{font-size:clamp(28px,3.4vw,40px);color:var(--pr);line-height:1;font-variant-numeric:tabular-nums}
+.tn{display:flex;gap:10px;flex-wrap:wrap}
+.tn input[type=text]{font-size:26px;font-weight:700;background:transparent;border-color:transparent;border-bottom:1px dashed var(--line);width:min(240px,100%);padding:2px 4px}
+.dt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);white-space:nowrap}
+.tn .dt input{font-size:16px;font-weight:400;background:var(--inp);border:1px solid var(--line);border-radius:4px;width:9.5em;padding:6px 8px}
+.fig{position:relative;min-height:340px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chart{height:360px;cursor:crosshair}
+.rc{height:320px}
+.empty{display:grid;place-items:center;height:100%;color:var(--mut);padding:20px;text-align:center}
+svg text{font:12px 'Open Sans',Arial,sans-serif;fill:var(--mut);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .lbl{fill:var(--ink);font-weight:600}
+svg .gl{stroke:var(--line)}
+svg .hd{fill:none;stroke:var(--pr);stroke-width:2}
+svg .fl{fill:none;stroke:var(--mut);stroke-width:1.5}
+svg .band{fill:var(--band)}
+svg .ssl{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4}
+#tchart svg .band{fill:var(--ssb)}
+svg .flr{fill:none;stroke:var(--fl);stroke-width:1.75}
+svg .hdt{fill:var(--pr)}
+svg .flt{fill:var(--fl)}
+svg .ax{stroke-width:1.5}
+svg .hdax{stroke:var(--pr)}
+svg .flax{stroke:var(--fl)}
+svg .st{stroke:var(--mut);stroke-dasharray:3 4}
+svg .dot{fill:var(--cm);stroke:var(--bg);stroke-width:2}
+.cap{font-size:14px;color:var(--mut);margin:6px 0 16px}
+.k{display:inline-block;width:18px;height:3px;vertical-align:middle;margin:0 4px 0 10px}
+.k.hd{background:var(--pr)}.k.fl{background:var(--mut)}.k.flk{background:var(--fl)}.k.ss{background:var(--ssb);height:12px;border-left:2px dashed var(--ink)}
+.scl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-6px 0 16px;font-size:14px}
+.scl input{width:6.5em}
+.scl .sg{display:inline-flex;align-items:center;gap:6px}.scl .sg .sh.fq{margin-left:0}
+.scl .sh{font-weight:600;color:var(--pr)}
+.scl .sh.fq{color:var(--fl);margin-left:12px}
+.scl .mut{margin:0}
+.cols{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.8fr);gap:16px;align-items:start;margin-bottom:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.cols .panel{margin-bottom:0}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,46%);gap:8px;align-items:center;padding:4px 0;font-size:14px}
+.f small{display:block;color:var(--mut);font-size:13px}
+.f.wide{grid-template-columns:minmax(0,1fr);gap:4px}
+.fi{display:flex;align-items:center;gap:6px}
+.fi em{font-style:normal;color:var(--mut);font-size:13px;white-space:nowrap}
+.ans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.an{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--bg);cursor:pointer}
+.an.on{border-color:var(--cm);box-shadow:inset 0 3px 0 var(--cm)}
+.anh{display:flex;gap:6px;margin-bottom:6px}
+.anh input{font-weight:600}
+.times{border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:6px}
+.x{background:transparent;color:var(--mut);border:1px solid var(--line);min-height:36px;padding:0 12px}
+.o{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px;border-bottom:1px dotted var(--line)}
+.o b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.o em{font-style:normal;color:var(--mut);font-weight:400;margin-left:4px;font-size:13px}
+.o.sug b{font-size:16px;color:var(--pr)}
+.o.big{border:0;padding-top:10px;align-items:baseline}
+.o.big b{font-size:clamp(28px,3vw,36px);color:var(--pr);line-height:1}
+.kpb .o em{font-weight:700;color:var(--ink);font-size:14px}
+.kp{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin-bottom:10px}
+.warn{margin:8px 0 0;padding:8px 10px 8px 26px;border-left:3px solid var(--cm);background:var(--band);font-size:13px}
+.err{color:var(--cm)}
+.imp{border-color:var(--pr);border-width:2px}
+.imp td{vertical-align:middle}
+.imp td.r,.imp th.r{text-align:right;font-variant-numeric:tabular-nums}
+.imp tr.skip td{color:var(--mut)}
+.imp input[type=checkbox]{width:22px;height:22px}
+.imp select,.imp input[type=text]{min-width:9em}
+button:disabled{opacity:.45;cursor:default}
+.mix{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 12px;margin-bottom:8px}
+.ck{display:flex;align-items:center;gap:8px;font-size:14px;min-height:36px}
+.ck input{width:20px;height:20px;flex:none}
+.ck small{color:var(--mut)}
+.rk{font-size:14px;margin:4px 0 10px}
+h3.mt{margin-top:22px}
+#view a{color:var(--pr)}
+.sym{margin:-4px 0 8px;text-align:right;font-weight:600}
+.ref td{vertical-align:top;font-size:13px}
+.ref td:nth-child(-n+3){color:var(--mut);max-width:190px}
+.o.big b{white-space:normal}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-weight:600;font-size:13px;color:var(--mut)}
+.sorp th[rowspan]{vertical-align:bottom}table.num.sorp th.grp{text-align:center!important;border-bottom:1.5px solid var(--ink);padding-bottom:3px}
+.clog th{font-weight:700;color:var(--ink)}
+table.num td:not(:first-child),table.num th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.dz td{background:var(--band);font-weight:600}
+.scroll{overflow-x:auto}
+.cft{min-width:560px}
+.cft td:first-child{min-width:220px}
+.cft th:not(:first-child){min-width:190px;position:relative}
+.cft th input{font-weight:600;padding-right:44px}
+.cft th .x{position:absolute;right:10px;top:8px;min-height:30px;padding:0 8px}
+.cft tr.cf td{background:color-mix(in srgb,var(--pr) 6%,transparent)}
+.cft tr.cf td:first-child{font-weight:700}
+.cft tr.kd td{font-size:20px;font-weight:700;color:var(--pr);border-top:2px solid var(--pr);font-variant-numeric:tabular-nums}
+.cft tr.kdi td{border-top:0}
+.cft tr.kd td:first-child{font-size:15px;color:var(--ink)}
+.lk{color:var(--pr)}
+.wfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px}
+.wf{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--panel)}
+.br{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:13px;padding:2px 0}
+.br i{height:12px;background:color-mix(in srgb,var(--pr) 35%,transparent);border-radius:2px}
+.br b{text-align:right;font-variant-numeric:tabular-nums}
+.br.end i{background:var(--pr)}
+.br.end b{color:var(--pr);font-size:15px}
+.vd{border-left:5px solid var(--mut);padding:10px 14px;margin-bottom:12px;background:var(--bg);border-radius:0 6px 6px 0;display:grid;gap:2px}
+.vd b{font-size:28px;line-height:1.1}
+.vd.yes{border-color:var(--cm)}.vd.yes b{color:var(--cm)}
+.vd.no{border-color:var(--pr)}.vd.no b{color:var(--pr)}
+.vd small{color:var(--mut);font-size:13px}
+.solo{max-width:1240px}
+ol li{margin-bottom:8px;font-size:15px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:6px;transition:.25s;font-size:14px;pointer-events:none;max-width:90vw}
+#toast.on{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:1000px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.split{grid-template-columns:minmax(0,1fr)}.side{position:static}.chart{height:300px}.f{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brand .sep{display:none}table{font-size:13px}th,td{padding:6px 4px}.tools{width:100%}}
+</style>
+</head>
+<body>
+<div class="tag">Hydrogeologic solutions for stormwater infiltration</div>
+<header>
+  <div class="hd1">
+    <div class="brand"><a class="logo" href="https://kindredhydro.com/" target="_blank" rel="noopener" aria-label="Kindred Hydro"><img src="data:image/webp;base64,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" alt="Kindred Hydro" onerror="this.parentNode.classList.add('noimg')"><span class="wm" aria-hidden="true"><b>Kindred</b><i>Hydro</i></span></a><span class="sep"></span>
+    <div><h1>Stormwater Infiltration Workbook</h1><input id="pname" aria-label="Project name" value=""></div></div>
+    <div class="tools">
+      <button data-act="new">New</button>
+      <label class="b">Open<input type="file" id="openfile" accept=".json"></label>
+      <button data-act="save">Save</button>
+      <button data-act="report">Summary report</button>
+    </div>
+  </div>
+  <nav><a href="#tests">Field tests (K<sub>b</sub>)</a><a href="#uscs">Determining the USCS class</a><a href="#sorption">Selecting the soil type</a><a href="#kd">Design K<sub>d</sub></a><a href="#capacity">Facility capacity</a><a href="#mounding">Mounding screening</a><a href="#reference">Lookup Tables</a></nav>
+</header>
+<main id="view"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+const SAMPLE_PIT = "6/8/2021 10:12\t0\t12\n6/8/2021 10:13\t0.201\t12\n6/8/2021 10:14\t0.294\t12\n6/8/2021 10:15\t0.321\t12\n6/8/2021 10:16\t0.369\t12\n6/8/2021 10:17\t0.428\t12\n6/8/2021 10:18\t0.477\t12\n6/8/2021 10:19\t0.526\t12\n6/8/2021 10:20\t0.5700000000000001\t12\n6/8/2021 10:21\t0.6080000000000001\t12\n6/8/2021 10:22\t0.646\t12\n6/8/2021 10:23\t0.684\t12\n6/8/2021 10:24\t0.7230000000000001\t12\n6/8/2021 10:25\t0.7240000000000001\t12\n6/8/2021 10:26\t0.7130000000000001\t12\n6/8/2021 10:27\t0.7020000000000001\t0\n6/8/2021 10:28\t0.7010000000000001\t0\n6/8/2021 10:29\t0.6900000000000001\t0\n6/8/2021 10:30\t0.6880000000000001\t0\n6/8/2021 10:31\t0.6880000000000001\t0\n6/8/2021 10:32\t0.679\t0\n6/8/2021 10:33\t0.678\t0\n6/8/2021 10:34\t0.668\t0\n6/8/2021 10:35\t0.671\t0\n6/8/2021 10:36\t0.661\t0\n6/8/2021 10:37\t0.672\t0\n6/8/2021 10:38\t0.672\t0\n6/8/2021 10:39\t0.673\t1.74\n6/8/2021 10:40\t0.668\t1.74\n6/8/2021 10:41\t0.668\t1.74\n6/8/2021 10:42\t0.677\t1.74\n6/8/2021 10:43\t0.677\t1.74\n6/8/2021 10:44\t0.676\t1.74\n6/8/2021 10:45\t0.6900000000000001\t1.74\n6/8/2021 10:46\t0.6940000000000001\t1.74\n6/8/2021 10:47\t0.6980000000000001\t1.74\n6/8/2021 10:48\t0.7110000000000001\t3.44\n6/8/2021 10:49\t0.7150000000000001\t3.44\n6/8/2021 10:50\t0.6910000000000001\t3.44\n6/8/2021 10:51\t0.6970000000000001\t3.44\n6/8/2021 10:52\t0.7030000000000001\t3.44\n6/8/2021 10:53\t0.7090000000000001\t3.44\n6/8/2021 10:54\t0.7140000000000001\t3.44\n6/8/2021 10:55\t0.76\t3.44\n6/8/2021 10:56\t0.769\t3.44\n6/8/2021 10:57\t0.778\t2.46\n6/8/2021 10:58\t0.776\t2.46\n6/8/2021 10:59\t0.785\t2.46\n6/8/2021 11:00\t0.796\t2.46\n6/8/2021 11:01\t0.792\t2.46\n6/8/2021 11:02\t0.799\t2.46\n6/8/2021 11:03\t0.804\t1.88\n6/8/2021 11:04\t0.801\t1.88\n6/8/2021 11:05\t0.8320000000000001\t1.88\n6/8/2021 11:06\t0.8370000000000001\t1.88\n6/8/2021 11:07\t0.8410000000000001\t1.88\n6/8/2021 11:08\t0.8560000000000001\t1.88\n6/8/2021 11:09\t0.87\t1.88\n6/8/2021 11:10\t0.8300000000000001\t1.88\n6/8/2021 11:11\t0.8300000000000001\t1.88\n6/8/2021 11:12\t0.8300000000000001\t1.88\n6/8/2021 11:13\t0.8300000000000001\t1.88\n6/8/2021 11:14\t0.8300000000000001\t1.88\n6/8/2021 11:15\t0.8390000000000001\t0.95\n6/8/2021 11:16\t0.8420000000000001\t0.95\n6/8/2021 11:17\t0.8440000000000001\t0.95\n6/8/2021 11:18\t0.8460000000000001\t0.95\n6/8/2021 11:19\t0.8480000000000001\t0.95\n6/8/2021 11:20\t0.8280000000000001\t0.95\n6/8/2021 11:21\t0.8280000000000001\t0.95\n6/8/2021 11:22\t0.8270000000000001\t0.95\n6/8/2021 11:23\t0.8270000000000001\t0.95\n6/8/2021 11:24\t0.8270000000000001\t0.95\n6/8/2021 11:25\t0.8290000000000001\t0.95\n6/8/2021 11:26\t0.8300000000000001\t0.95\n6/8/2021 11:27\t0.8300000000000001\t0.95\n6/8/2021 11:28\t0.8300000000000001\t0.95\n6/8/2021 11:29\t0.8310000000000001\t0.95\n6/8/2021 11:30\t0.8280000000000001\t0.95\n6/8/2021 11:31\t0.8270000000000001\t0.95\n6/8/2021 11:32\t0.8160000000000001\t0.95\n6/8/2021 11:33\t0.8150000000000001\t0.95\n6/8/2021 11:34\t0.8140000000000001\t0.95\n6/8/2021 11:35\t0.8230000000000001\t0.95\n6/8/2021 11:36\t0.8330000000000001\t0.95\n6/8/2021 11:37\t0.8340000000000001\t0.95\n6/8/2021 11:38\t0.8340000000000001\t0.95\n6/8/2021 11:39\t0.8350000000000001\t0.95\n6/8/2021 11:40\t0.8310000000000001\t0.95\n6/8/2021 11:41\t0.8310000000000001\t0.95\n6/8/2021 11:42\t0.8310000000000001\t0.95\n6/8/2021 11:43\t0.8320000000000001\t0.95\n6/8/2021 11:44\t0.8320000000000001\t0.95\n6/8/2021 11:45\t0.8290000000000001\t0.95\n6/8/2021 11:46\t0.8290000000000001\t0.95\n6/8/2021 11:47\t0.8300000000000001\t0.95\n6/8/2021 11:48\t0.8300000000000001\t0.95\n6/8/2021 11:49\t0.8300000000000001\t0.95\n6/8/2021 11:50\t0.8270000000000001\t0.95\n6/8/2021 11:51\t0.8270000000000001\t0.95\n6/8/2021 11:52\t0.8270000000000001\t0.95\n6/8/2021 11:53\t0.8280000000000001\t0.95\n6/8/2021 11:54\t0.8280000000000001\t0.95\n6/8/2021 11:55\t0.8250000000000001\t0.95\n6/8/2021 11:56\t0.8250000000000001\t0.95\n6/8/2021 11:57\t0.8250000000000001\t0.95\n6/8/2021 11:58\t0.8250000000000001\t0.95\n6/8/2021 11:59\t0.8250000000000001\t0.95\n6/8/2021 12:00\t0.8250000000000001\t0.95\n6/8/2021 12:01\t0.8230000000000001\t0.95\n6/8/2021 12:02\t0.8220000000000001\t0.95\n6/8/2021 12:03\t0.8210000000000001\t0.95\n6/8/2021 12:04\t0.8200000000000001\t0.95\n6/8/2021 12:05\t0.8310000000000001\t0.95\n6/8/2021 12:06\t0.8310000000000001\t0.95\n6/8/2021 12:07\t0.8310000000000001\t0.95\n6/8/2021 12:08\t0.8510000000000001\t0.95\n6/8/2021 12:09\t0.8510000000000001\t0.95\n6/8/2021 12:10\t0.8500000000000001\t0.55\n6/8/2021 12:11\t0.8500000000000001\t0.55\n6/8/2021 12:12\t0.8410000000000001\t0.55\n6/8/2021 12:13\t0.8420000000000001\t0.55\n6/8/2021 12:14\t0.8430000000000001\t0.55\n6/8/2021 12:15\t0.8360000000000001\t0.55\n6/8/2021 12:16\t0.8360000000000001\t0.55\n6/8/2021 12:17\t0.8350000000000001\t0.55\n6/8/2021 12:18\t0.8350000000000001\t0.55\n6/8/2021 12:19\t0.8250000000000001\t0.55\n6/8/2021 12:20\t0.8270000000000001\t0.55\n6/8/2021 12:21\t0.8280000000000001\t0.55\n6/8/2021 12:22\t0.8280000000000001\t0.55\n6/8/2021 12:23\t0.8390000000000001\t0.55\n6/8/2021 12:24\t0.8390000000000001\t0.55\n6/8/2021 12:25\t0.8250000000000001\t0.55\n6/8/2021 12:26\t0.8240000000000001\t0.55\n6/8/2021 12:27\t0.8440000000000001\t0.55\n6/8/2021 12:28\t0.8530000000000001\t0.55\n6/8/2021 12:29\t0.8530000000000001\t0.55\n6/8/2021 12:30\t0.8570000000000001\t0.55\n6/8/2021 12:31\t0.8570000000000001\t0.55\n6/8/2021 12:32\t0.8570000000000001\t0.55\n6/8/2021 12:33\t0.8570000000000001\t0.55\n6/8/2021 12:34\t0.8470000000000001\t0.55\n6/8/2021 12:35\t0.8470000000000001\t0.55\n6/8/2021 12:36\t0.8460000000000001\t0.55\n6/8/2021 12:37\t0.8460000000000001\t0.55\n6/8/2021 12:38\t0.8460000000000001\t0.55\n6/8/2021 12:39\t0.8450000000000001\t0.55\n6/8/2021 12:40\t0.8490000000000001\t0.55\n6/8/2021 12:41\t0.8500000000000001\t0.55\n6/8/2021 12:42\t0.8500000000000001\t0.55\n6/8/2021 12:43\t0.8500000000000001\t0.55\n6/8/2021 12:44\t0.8500000000000001\t0.55\n6/8/2021 12:45\t0.8480000000000001\t0.55\n6/8/2021 12:46\t0.8380000000000001\t0.55\n6/8/2021 12:47\t0.8370000000000001\t0.55\n6/8/2021 12:48\t0.8370000000000001\t0.55\n6/8/2021 12:49\t0.8370000000000001\t0.55\n6/8/2021 12:50\t0.8390000000000001\t0.55\n6/8/2021 12:51\t0.8400000000000001\t0.55\n6/8/2021 12:52\t0.8400000000000001\t0.55\n6/8/2021 12:53\t0.8410000000000001\t0.55\n6/8/2021 12:54\t0.8420000000000001\t0.55\n6/8/2021 12:55\t0.8360000000000001\t0.55\n6/8/2021 12:56\t0.8370000000000001\t0.55\n6/8/2021 12:57\t0.8370000000000001\t0.55\n6/8/2021 12:58\t0.8370000000000001\t0.55\n6/8/2021 12:59\t0.8380000000000001\t0.55\n6/8/2021 13:00\t0.8340000000000001\t0.55\n6/8/2021 13:01\t0.8350000000000001\t0.55\n6/8/2021 13:02\t0.8350000000000001\t0.55\n6/8/2021 13:03\t0.8350000000000001\t0.55\n6/8/2021 13:04\t0.8460000000000001\t0.55\n6/8/2021 13:05\t0.8420000000000001\t0.55\n6/8/2021 13:06\t0.8420000000000001\t0.55\n6/8/2021 13:07\t0.8410000000000001\t0.55\n6/8/2021 13:08\t0.8400000000000001\t0.55\n6/8/2021 13:09\t0.8290000000000001\t0.55\n6/8/2021 13:10\t0.8360000000000001\t0.55\n6/8/2021 13:11\t0.8360000000000001\t0.55\n6/8/2021 13:12\t0.8360000000000001\t0.55\n6/8/2021 13:13\t0.8360000000000001\t0.55\n6/8/2021 13:14\t0.8360000000000001\t0.55\n6/8/2021 13:15\t0.8370000000000001\t0.55\n6/8/2021 13:16\t0.8370000000000001\t0.55\n6/8/2021 13:17\t0.8480000000000001\t0.55\n6/8/2021 13:18\t0.8380000000000001\t0.55\n6/8/2021 13:19\t0.8490000000000001\t0.55\n6/8/2021 13:20\t0.8450000000000001\t0.55\n6/8/2021 13:21\t0.8350000000000001\t0.55\n6/8/2021 13:22\t0.8360000000000001\t0.55\n6/8/2021 13:23\t0.8360000000000001\t0.55\n6/8/2021 13:24\t0.8470000000000001\t0.55\n6/8/2021 13:25\t0.8430000000000001\t0.55\n6/8/2021 13:26\t0.8430000000000001\t0.55\n6/8/2021 13:27\t0.8430000000000001\t0.55\n6/8/2021 13:28\t0.8430000000000001\t0.55\n6/8/2021 13:29\t0.8430000000000001\t0.55\n6/8/2021 13:30\t0.8430000000000001\t0.55\n6/8/2021 13:31\t0.8420000000000001\t0.55\n6/8/2021 13:32\t0.8410000000000001\t0.55\n6/8/2021 13:33\t0.8400000000000001\t0.55\n6/8/2021 13:34\t0.8390000000000001\t0.55\n6/8/2021 13:35\t0.8480000000000001\t0.55\n6/8/2021 13:36\t0.8480000000000001\t0.55\n6/8/2021 13:37\t0.8490000000000001\t0.55\n6/8/2021 13:38\t0.8500000000000001\t0.55\n6/8/2021 13:39\t0.8500000000000001\t0.55\n6/8/2021 13:40\t0.8440000000000001\t0.55\n6/8/2021 13:41\t0.8440000000000001\t0.32\n6/8/2021 13:42\t0.8440000000000001\t0.32\n6/8/2021 13:43\t0.8440000000000001\t0.32\n6/8/2021 13:44\t0.8440000000000001\t0.32\n6/8/2021 13:45\t0.8450000000000001\t0.32\n6/8/2021 13:46\t0.8550000000000001\t0.32\n6/8/2021 13:47\t0.8440000000000001\t0.32\n6/8/2021 13:48\t0.8540000000000001\t0.32\n6/8/2021 13:49\t0.8440000000000001\t0.32\n6/8/2021 13:50\t0.8550000000000001\t0.32\n6/8/2021 13:51\t0.8460000000000001\t0.32\n6/8/2021 13:52\t0.8580000000000001\t0.32\n6/8/2021 13:53\t0.859\t0.32\n6/8/2021 13:54\t0.86\t0.32\n6/8/2021 13:55\t0.8480000000000001\t0.32\n6/8/2021 13:56\t0.8470000000000001\t0.32\n6/8/2021 13:57\t0.8460000000000001\t0.32\n6/8/2021 13:58\t0.8450000000000001\t0.32\n6/8/2021 13:59\t0.8430000000000001\t0.32\n6/8/2021 14:00\t0.8550000000000001\t0.32\n6/8/2021 14:01\t0.8540000000000001\t0.32\n6/8/2021 14:02\t0.8540000000000001\t0.36\n6/8/2021 14:03\t0.8540000000000001\t0.36\n6/8/2021 14:04\t0.8540000000000001\t0.36\n6/8/2021 14:05\t0.8560000000000001\t0.36\n6/8/2021 14:06\t0.8550000000000001\t0.36\n6/8/2021 14:07\t0.8550000000000001\t0.36\n6/8/2021 14:08\t0.8550000000000001\t0.36\n6/8/2021 14:09\t0.8550000000000001\t0.36\n6/8/2021 14:10\t0.8560000000000001\t0.36\n6/8/2021 14:11\t0.8570000000000001\t0.36\n6/8/2021 14:12\t0.866\t0.36\n6/8/2021 14:13\t0.8580000000000001\t0.36\n6/8/2021 14:14\t0.8580000000000001\t0.36\n6/8/2021 14:15\t0.8540000000000001\t0.36\n6/8/2021 14:16\t0.8540000000000001\t0.36\n6/8/2021 14:17\t0.8530000000000001\t0.3\n6/8/2021 14:18\t0.872\t0.3\n6/8/2021 14:19\t0.871\t0.3\n6/8/2021 14:20\t0.876\t0.3\n6/8/2021 14:21\t0.876\t0.3\n6/8/2021 14:22\t0.876\t0.3\n6/8/2021 14:23\t0.876\t0.3\n6/8/2021 14:24\t0.876\t0.3\n6/8/2021 14:25\t0.865\t0.3\n6/8/2021 14:26\t0.875\t0.3\n6/8/2021 14:27\t0.865\t0.3\n6/8/2021 14:28\t0.865\t0.3\n6/8/2021 14:29\t0.875\t0.3\n6/8/2021 14:30\t0.874\t0.3\n6/8/2021 14:31\t0.874\t0.3\n6/8/2021 14:32\t0.865\t0.3\n6/8/2021 14:33\t0.865\t0.3\n6/8/2021 14:34\t0.865\t0.3\n6/8/2021 14:35\t0.863\t0.3\n6/8/2021 14:36\t0.863\t0.3\n6/8/2021 14:37\t0.862\t0.3\n6/8/2021 14:38\t0.862\t0.3\n6/8/2021 14:39\t0.862\t0.3\n6/8/2021 14:40\t0.864\t0.3\n6/8/2021 14:41\t0.864\t0.3\n6/8/2021 14:42\t0.8550000000000001\t0.3\n6/8/2021 14:43\t0.8550000000000001\t0.3\n6/8/2021 14:44\t0.865\t0.3\n6/8/2021 14:45\t0.863\t0.3\n6/8/2021 14:46\t0.864\t0.3\n6/8/2021 14:47\t0.865\t0.3\n6/8/2021 14:48\t0.865\t0.3\n6/8/2021 14:49\t0.866\t0.3\n6/8/2021 14:50\t0.859\t0.3\n6/8/2021 14:51\t0.8570000000000001\t0.3\n6/8/2021 14:52\t0.866\t0.3\n6/8/2021 14:53\t0.865\t0.3\n6/8/2021 14:54\t0.863\t0.3\n6/8/2021 14:55\t0.876\t0.3\n6/8/2021 14:56\t0.877\t0.3\n6/8/2021 14:57\t0.867\t0.3\n6/8/2021 14:58\t0.878\t0.3\n6/8/2021 14:59\t0.879\t0.3\n6/8/2021 15:00\t0.872\t0.3\n6/8/2021 15:01\t0.871\t0.3\n6/8/2021 15:02\t0.871\t0.3\n6/8/2021 15:03\t0.87\t0.3\n6/8/2021 15:04\t0.87\t0.3\n6/8/2021 15:05\t0.874\t0.3\n6/8/2021 15:06\t0.874\t0.3\n6/8/2021 15:07\t0.873\t0.3\n6/8/2021 15:08\t0.873\t0.3\n6/8/2021 15:09\t0.873\t0.22\n6/8/2021 15:10\t0.876\t0.22\n6/8/2021 15:11\t0.876\t0.22\n6/8/2021 15:12\t0.877\t0.22\n6/8/2021 15:13\t0.878\t0.22\n6/8/2021 15:14\t0.878\t0.22\n6/8/2021 15:15\t0.873\t0.22\n6/8/2021 15:16\t0.882\t0.22\n6/8/2021 15:17\t0.871\t0.22\n6/8/2021 15:18\t0.88\t0.22\n6/8/2021 15:19\t0.88\t0.22\n6/8/2021 15:20\t0.886\t0.22\n6/8/2021 15:21\t0.888\t0.22\n6/8/2021 15:22\t0.89\t0.22\n6/8/2021 15:23\t0.891\t0.22\n6/8/2021 15:24\t0.893\t0.22\n6/8/2021 15:25\t0.878\t0.22\n6/8/2021 15:26\t0.877\t0.22\n6/8/2021 15:27\t0.876\t0.22\n6/8/2021 15:28\t0.876\t0.22\n6/8/2021 15:29\t0.875\t0.22\n6/8/2021 15:30\t0.882\t0.22\n6/8/2021 15:31\t0.891\t0.22\n6/8/2021 15:32\t0.901\t0.22\n6/8/2021 15:33\t0.901\t0.22\n6/8/2021 15:34\t0.891\t0.22\n6/8/2021 15:35\t0.893\t0.22\n6/8/2021 15:36\t0.893\t0.22\n6/8/2021 15:37\t0.903\t0.22\n6/8/2021 15:38\t0.904\t0.22\n6/8/2021 15:39\t0.904\t0.22\n6/8/2021 15:40\t0.892\t0.22\n6/8/2021 15:41\t0.892\t0.22\n6/8/2021 15:42\t0.892\t0.22\n6/8/2021 15:43\t0.892\t0.22\n6/8/2021 15:44\t0.892\t0.24\n6/8/2021 15:45\t0.902\t0.24\n6/8/2021 15:46\t0.901\t0.24\n6/8/2021 15:47\t0.9\t0.24\n6/8/2021 15:48\t0.9\t0.24\n6/8/2021 15:49\t0.899\t0.24\n6/8/2021 15:50\t0.905\t0.24\n6/8/2021 15:51\t0.905\t0.24\n6/8/2021 15:52\t0.906\t0.24\n6/8/2021 15:53\t0.907\t0.24\n6/8/2021 15:54\t0.907\t0.24\n6/8/2021 15:55\t0.902\t0.24\n6/8/2021 15:56\t0.901\t0.24\n6/8/2021 15:57\t0.891\t0.24\n6/8/2021 15:58\t0.92\t0.24\n6/8/2021 15:59\t0.92\t0.24\n6/8/2021 16:00\t0.925\t0.24\n6/8/2021 16:01\t0.925\t0.24\n6/8/2021 16:02\t0.925\t0.24\n6/8/2021 16:03\t0.925\t0.24\n6/8/2021 16:04\t0.925\t0.24\n6/8/2021 16:05\t0.926\t0.24\n6/8/2021 16:06\t0.927\t0.24\n6/8/2021 16:07\t0.929\t0.24\n6/8/2021 16:08\t0.93\t0.24\n6/8/2021 16:09\t0.931\t0.24\n6/8/2021 16:10\t0.92\t0.24\n6/8/2021 16:11\t0.931\t0.24\n6/8/2021 16:12\t0.931\t0.24\n6/8/2021 16:13\t0.932\t0.24\n6/8/2021 16:14\t0.933\t0.24\n6/8/2021 16:15\t0.926\t0.24\n6/8/2021 16:16\t0.925\t0.24\n6/8/2021 16:17\t0.925\t0.24\n6/8/2021 16:18\t0.925\t0.24\n6/8/2021 16:19\t0.924\t0.24\n6/8/2021 16:20\t0.928\t0.24\n";
+const SAMPLE_WELL = "9/7/2021 8:00\t1.026615\t45\n9/7/2021 8:01\t17.154852\t45\n9/7/2021 8:02\t14.67252\t60\n9/7/2021 8:03\t17.323263\t60\n9/7/2021 8:04\t17.853873\t60\n9/7/2021 8:05\t18.315273\t60\n9/7/2021 8:06\t18.492912\t60\n9/7/2021 8:07\t18.977382\t60\n9/7/2021 8:08\t19.28652\t60\n9/7/2021 8:09\t19.358037\t60\n9/7/2021 8:10\t19.514913\t60\n9/7/2021 8:11\t19.941708\t50\n9/7/2021 8:12\t18.638253\t50\n9/7/2021 8:13\t18.642867\t50\n9/7/2021 8:14\t19.07889\t50\n9/7/2021 8:15\t19.083504\t50\n9/7/2021 8:16\t18.783594\t50\n9/7/2021 8:17\t19.002759\t50\n9/7/2021 8:18\t19.231152\t50\n9/7/2021 8:19\t19.270371\t50\n9/7/2021 8:20\t19.360344\t50\n9/7/2021 8:21\t19.300362\t50\n9/7/2021 8:22\t19.556439\t50\n9/7/2021 8:23\t19.676403\t50\n9/7/2021 8:24\t19.341888\t50\n9/7/2021 8:25\t20.017839\t50\n9/7/2021 8:26\t19.867884\t50\n9/7/2021 8:27\t19.826358\t50\n9/7/2021 8:28\t19.953243\t42\n9/7/2021 8:29\t18.585192\t42\n9/7/2021 8:30\t18.372948\t42\n9/7/2021 8:31\t18.393711\t42\n9/7/2021 8:32\t18.490605\t42\n9/7/2021 8:33\t18.469842\t42\n9/7/2021 8:34\t18.2253\t42\n9/7/2021 8:35\t18.596727\t42\n9/7/2021 8:36\t18.435237\t42\n9/7/2021 8:37\t18.539052\t42\n9/7/2021 8:38\t18.430623\t42\n9/7/2021 8:39\t18.700542\t42\n9/7/2021 8:40\t18.532131\t42\n9/7/2021 8:41\t18.836655\t42\n9/7/2021 8:42\t18.742068\t42\n9/7/2021 8:43\t18.968154\t42\n9/7/2021 8:44\t18.695928\t42\n9/7/2021 8:45\t18.924321\t42\n9/7/2021 8:46\t18.901251\t42\n9/7/2021 8:47\t18.783594\t42\n9/7/2021 8:48\t18.947391\t42\n9/7/2021 8:49\t18.935856\t42\n9/7/2021 8:50\t18.781287\t42\n9/7/2021 8:51\t18.864339\t42\n9/7/2021 8:52\t18.981996\t42\n9/7/2021 8:53\t19.002759\t42\n9/7/2021 8:54\t19.201161\t42\n9/7/2021 8:55\t19.166556\t42\n9/7/2021 8:56\t19.048899\t42\n9/7/2021 8:57\t19.095039\t42\n9/7/2021 8:58\t18.887409\t42\n9/7/2021 8:59\t18.970461\t42\n9/7/2021 9:00\t19.150407\t42\n9/7/2021 9:01\t19.44801\t42\n9/7/2021 9:02\t19.228845\t42\n9/7/2021 9:03\t19.321125\t42\n9/7/2021 9:04\t19.279599\t42\n9/7/2021 9:05\t19.323432\t42\n9/7/2021 9:06\t19.115802\t42\n9/7/2021 9:07\t19.369572\t42\n9/7/2021 9:08\t19.26345\t42\n9/7/2021 9:09\t19.369572\t42\n9/7/2021 9:10\t19.404177\t42\n9/7/2021 9:11\t19.35573\t42\n9/7/2021 9:12\t19.600272\t42\n9/7/2021 9:13\t19.388028\t42\n9/7/2021 9:14\t19.422633\t42\n9/7/2021 9:15\t19.570281\t42\n9/7/2021 9:16\t19.346502\t42\n9/7/2021 9:17\t19.288827\t42\n9/7/2021 9:18\t19.420326\t42\n9/7/2021 9:19\t19.604886\t42\n9/7/2021 9:20\t19.528755\t42\n9/7/2021 9:21\t19.625649\t42\n9/7/2021 9:22\t19.489536\t42\n9/7/2021 9:23\t19.528755\t42\n9/7/2021 9:24\t19.397256\t42\n9/7/2021 9:25\t19.634877\t42\n9/7/2021 9:26\t19.835586\t42\n9/7/2021 9:27\t19.860963\t42\n9/7/2021 9:28\t19.800981\t42\n9/7/2021 9:29\t19.664868\t42\n9/7/2021 9:30\t19.593351\t0\n9/7/2021 9:31\t17.572419\t0\n9/7/2021 9:32\t11.318142\t0\n9/7/2021 9:33\t9.087273\t0\n9/7/2021 9:34\t7.75152\t0\n9/7/2021 9:35\t6.694914\t0\n9/7/2021 9:36\t5.841324\t0\n9/7/2021 9:37\t5.112312\t0\n9/7/2021 9:38\t4.473273\t0\n\n9/7/2021 11:23:57.6\t1.098132\t0\n9/7/2021 11:24:57.6\t0.823599\t53\n9/7/2021 11:25:57.6\t14.241111\t53\n9/7/2021 11:26:57.6\t18.811278\t53\n9/7/2021 11:27:57.6\t19.893261\t53\n9/7/2021 11:28:57.6\t20.257767\t53\n9/7/2021 11:29:57.6\t20.520765\t42\n9/7/2021 11:30:57.6\t19.274985\t42\n9/7/2021 11:31:57.6\t19.40187\t42\n9/7/2021 11:32:57.6\t19.164249\t42\n9/7/2021 11:33:57.6\t19.051206\t42\n9/7/2021 11:34:57.6\t19.367265\t42\n9/7/2021 11:35:57.6\t19.272678\t42\n9/7/2021 11:36:57.6\t19.464159\t42\n9/7/2021 11:37:57.6\t19.597965\t42\n9/7/2021 11:38:57.6\t19.406484\t42\n9/7/2021 11:39:57.6\t19.404177\t42\n9/7/2021 11:40:57.6\t19.288827\t42\n9/7/2021 11:41:57.6\t19.291134\t42\n9/7/2021 11:42:57.6\t19.461852\t42\n9/7/2021 11:43:57.6\t19.558746\t42\n9/7/2021 11:44:57.6\t19.911717\t42\n9/7/2021 11:45:57.6\t20.022453\t42\n9/7/2021 11:46:57.6\t19.934787\t42\n9/7/2021 11:47:57.6\t19.526448\t42\n9/7/2021 11:48:57.6\t19.692552\t42\n9/7/2021 11:49:57.6\t19.780218\t42\n9/7/2021 11:50:57.6\t20.052444\t42\n9/7/2021 11:51:57.6\t17.270202\t42\n9/7/2021 11:52:57.6\t19.941708\t42\n9/7/2021 11:53:57.6\t20.027067\t42\n9/7/2021 11:54:57.6\t19.775604\t42\n9/7/2021 11:55:57.6\t20.020146\t42\n9/7/2021 11:56:57.6\t20.096277\t42\n9/7/2021 11:57:57.6\t20.089356\t42\n9/7/2021 11:58:57.6\t19.946322\t42\n9/7/2021 11:59:57.6\t19.914024\t42\n9/7/2021 12:00:57.6\t20.315442\t42\n9/7/2021 12:01:57.6\t20.050137\t42\n9/7/2021 12:02:57.6\t20.25546\t42\n9/7/2021 12:03:57.6\t20.00169\t42\n9/7/2021 12:04:57.6\t20.174715\t42\n9/7/2021 12:05:57.6\t19.708701\t42\n9/7/2021 12:06:57.6\t19.690245\t42\n9/7/2021 12:07:57.6\t19.708701\t42\n9/7/2021 12:08:57.6\t19.828665\t42\n9/7/2021 12:09:57.6\t19.683324\t42\n9/7/2021 12:10:57.6\t19.720236\t42\n9/7/2021 12:11:57.6\t19.591044\t42\n9/7/2021 12:12:57.6\t19.833279\t42\n9/7/2021 12:13:57.6\t19.872498\t42\n9/7/2021 12:14:57.6\t19.8402\t42\n9/7/2021 12:15:57.6\t19.870191\t42\n9/7/2021 12:16:57.6\t19.74792\t42\n9/7/2021 12:17:57.6\t19.79406\t42\n9/7/2021 12:18:57.6\t19.812516\t42\n9/7/2021 12:19:57.6\t19.847121\t42\n9/7/2021 12:20:57.6\t19.824051\t42\n9/7/2021 12:21:57.6\t19.782525\t42\n9/7/2021 12:22:57.6\t19.821744\t42\n9/7/2021 12:23:57.6\t19.879419\t42\n9/7/2021 12:24:57.6\t20.045523\t42\n9/7/2021 12:25:57.6\t19.962471\t42\n9/7/2021 12:26:57.6\t19.833279\t42\n9/7/2021 12:27:57.6\t19.88634\t38.3\n9/7/2021 12:28:57.6\t19.621035\t38.3\n9/7/2021 12:29:57.6\t19.574895\t38.3\n9/7/2021 12:30:57.6\t19.551825\t38.3\n9/7/2021 12:31:57.6\t19.851735\t38.3\n9/7/2021 12:32:57.6\t19.842507\t38.3\n9/7/2021 12:33:57.6\t19.443396\t38.3\n9/7/2021 12:34:57.6\t19.602579\t38.3\n9/7/2021 12:35:57.6\t19.441089\t38.3\n9/7/2021 12:36:57.6\t19.464159\t38.3\n9/7/2021 12:37:57.6\t19.720236\t38.3\n9/7/2021 12:38:57.6\t19.577202\t38.3\n9/7/2021 12:39:57.6\t19.800981\t38.3\n9/7/2021 12:40:57.6\t19.591044\t38.3\n9/7/2021 12:41:57.6\t19.828665\t38.3\n9/7/2021 12:42:57.6\t19.625649\t38.3\n9/7/2021 12:43:57.6\t19.657947\t38.3\n9/7/2021 12:44:57.6\t19.740999\t38.3\n9/7/2021 12:45:57.6\t19.54029\t38.3\n9/7/2021 12:46:57.6\t19.551825\t38.3\n9/7/2021 12:47:57.6\t19.722543\t38.3\n9/7/2021 12:48:57.6\t19.604886\t38.3\n9/7/2021 12:49:57.6\t19.761762\t38.3\n9/7/2021 12:50:57.6\t19.579509\t38.3\n9/7/2021 12:51:57.6\t19.944015\t38.3\n9/7/2021 12:52:57.6\t19.77099\t38.3\n9/7/2021 12:53:57.6\t19.842507\t38.3\n9/7/2021 12:54:57.6\t19.65564\t38.3\n9/7/2021 12:55:57.6\t19.630263\t38.3\n9/7/2021 12:56:57.6\t19.648719\t38.3\n9/7/2021 12:57:57.6\t19.90941\t38.3\n9/7/2021 12:58:57.6\t19.812516\t38.3\n9/7/2021 12:59:57.6\t19.651026\t38.3\n9/7/2021 13:00:57.6\t19.607193\t38.3\n9/7/2021 13:01:57.6\t19.8402\t38.3\n9/7/2021 13:02:57.6\t19.740999\t38.3\n9/7/2021 13:03:57.6\t19.830972\t38.3\n9/7/2021 13:04:57.6\t19.884033\t38.3\n9/7/2021 13:05:57.6\t19.934787\t38.3\n9/7/2021 13:06:57.6\t19.810209\t38.3\n9/7/2021 13:07:57.6\t19.900182\t38.3\n9/7/2021 13:08:57.6\t19.847121\t38.3\n9/7/2021 13:09:57.6\t19.849428\t38.3\n9/7/2021 13:10:57.6\t19.810209\t38.3\n9/7/2021 13:11:57.6\t19.888647\t38.3\n9/7/2021 13:12:57.6\t19.923252\t38.3\n9/7/2021 13:13:57.6\t19.893261\t38.3\n9/7/2021 13:14:57.6\t19.865577\t38.3\n9/7/2021 13:15:57.6\t19.944015\t38.3\n9/7/2021 13:16:57.6\t19.904796\t38.3\n9/7/2021 13:17:57.6\t20.00169\t38.3\n9/7/2021 13:18:57.6\t19.948629\t38.3\n9/7/2021 13:19:57.6\t19.828665\t38.3\n9/7/2021 13:20:57.6\t20.091663\t38.3\n9/7/2021 13:21:57.6\t19.918638\t38.3\n9/7/2021 13:22:57.6\t20.165487\t38.3\n9/7/2021 13:23:57.6\t20.017839\t38.3\n9/7/2021 13:24:57.6\t20.052444\t38.3\n9/7/2021 13:25:57.6\t19.923252\t38.3\n9/7/2021 13:26:57.6\t20.068593\t38.3\n9/7/2021 13:27:57.6\t19.97862\t38.3\n9/7/2021 13:28:57.6\t20.160873\t38.3\n9/7/2021 13:29:57.6\t20.223162\t38.3\n9/7/2021 13:30:57.6\t19.791753\t38.3\n9/7/2021 13:31:57.6\t19.900182\t38.3\n9/7/2021 13:32:57.6\t19.877112\t36\n9/7/2021 13:33:57.6\t19.531062\t36\n9/7/2021 13:34:57.6\t19.572588\t36\n9/7/2021 13:35:57.6\t19.63257\t36\n9/7/2021 13:36:57.6\t19.588737\t36\n9/7/2021 13:37:57.6\t19.47108\t36\n9/7/2021 13:38:57.6\t19.565667\t36\n9/7/2021 13:39:57.6\t19.498764\t36\n9/7/2021 13:40:57.6\t19.558746\t36\n9/7/2021 13:41:57.6\t19.551825\t36\n9/7/2021 13:42:57.6\t19.597965\t36\n9/7/2021 13:43:57.6\t19.478001\t36\n9/7/2021 13:44:57.6\t19.567974\t36\n9/7/2021 13:45:57.6\t19.70178\t36\n9/7/2021 13:46:57.6\t19.554132\t36\n9/7/2021 13:47:57.6\t19.657947\t36\n9/7/2021 13:48:57.6\t19.623342\t36\n9/7/2021 13:49:57.6\t19.616421\t36\n9/7/2021 13:50:57.6\t19.614114\t36\n9/7/2021 13:51:57.6\t19.623342\t36\n9/7/2021 13:52:57.6\t19.65564\t36\n9/7/2021 13:53:57.6\t19.611807\t36\n9/7/2021 13:54:57.6\t19.489536\t36\n9/7/2021 13:55:57.6\t19.729464\t36\n9/7/2021 13:56:57.6\t19.745613\t36\n9/7/2021 13:57:57.6\t19.651026\t36\n9/7/2021 13:58:57.6\t19.699473\t36\n9/7/2021 13:59:57.6\t19.600272\t36\n9/7/2021 14:00:57.6\t19.644105\t36\n9/7/2021 14:01:57.6\t19.556439\t36\n9/7/2021 14:02:57.6\t19.549518\t36\n9/7/2021 14:03:57.6\t19.814823\t36\n9/7/2021 14:04:57.6\t20.077821\t36\n9/7/2021 14:05:57.6\t19.600272\t36\n9/7/2021 14:06:57.6\t19.828665\t36\n9/7/2021 14:07:57.6\t19.812516\t36\n9/7/2021 14:08:57.6\t19.697166\t36\n9/7/2021 14:09:57.6\t19.950936\t36\n9/7/2021 14:10:57.6\t19.681017\t36\n9/7/2021 14:11:57.6\t19.985541\t36\n9/7/2021 14:12:57.6\t19.819437\t36\n9/7/2021 14:13:57.6\t19.88634\t36\n9/7/2021 14:14:57.6\t19.893261\t36\n9/7/2021 14:15:57.6\t19.941708\t36\n9/7/2021 14:16:57.6\t19.833279\t36\n9/7/2021 14:17:57.6\t19.856349\t36\n9/7/2021 14:18:57.6\t19.782525\t36\n9/7/2021 14:19:57.6\t20.00169\t36\n9/7/2021 14:20:57.6\t19.77099\t36\n9/7/2021 14:21:57.6\t19.941708\t36\n9/7/2021 14:22:57.6\t19.810209\t36\n9/7/2021 14:23:57.6\t19.842507\t36\n9/7/2021 14:24:57.6\t19.911717\t36\n9/7/2021 14:25:57.6\t20.003997\t36\n9/7/2021 14:26:57.6\t19.927866\t36\n9/7/2021 14:27:57.6\t20.010918\t36\n9/7/2021 14:28:57.6\t19.768683\t36\n9/7/2021 14:29:57.6\t19.916331\t36\n9/7/2021 14:30:57.6\t20.010918\t36\n9/7/2021 14:31:57.6\t19.916331\t36\n9/7/2021 14:32:57.6\t19.900182\t36\n9/7/2021 14:33:57.6\t19.941708\t36\n9/7/2021 14:34:57.6\t19.990155\t36\n9/7/2021 14:35:57.6\t19.902489\t36\n9/7/2021 14:36:57.6\t19.833279\t36\n9/7/2021 14:37:57.6\t19.713315\t36\n9/7/2021 14:38:57.6\t19.93248\t36\n9/7/2021 14:39:57.6\t20.066286\t36\n9/7/2021 14:40:57.6\t19.976313\t36\n9/7/2021 14:41:57.6\t19.964778\t36\n9/7/2021 14:42:57.6\t19.971699\t36\n9/7/2021 14:43:57.6\t19.976313\t36\n9/7/2021 14:44:57.6\t19.830972\t36\n9/7/2021 14:45:57.6\t20.11704\t36\n9/7/2021 14:46:57.6\t19.987848\t36\n9/7/2021 14:47:57.6\t20.006304\t36\n9/7/2021 14:48:57.6\t20.280837\t36\n9/7/2021 14:49:57.6\t20.135496\t36\n9/7/2021 14:50:57.6\t20.008611\t36\n9/7/2021 14:51:57.6\t20.181636\t36\n9/7/2021 14:52:57.6\t20.080128\t36\n9/7/2021 14:53:57.6\t20.059365\t36\n9/7/2021 14:54:57.6\t20.142417\t36\n9/7/2021 14:55:57.6\t20.237004\t36\n9/7/2021 14:56:57.6\t19.964778\t36\n9/7/2021 14:57:57.6\t20.038602\t36\n9/7/2021 14:58:57.6\t20.223162\t36\n9/7/2021 14:59:57.6\t20.075514\t36\n9/7/2021 15:00:57.6\t20.114733\t36\n9/7/2021 15:01:57.6\t20.017839\t36\n9/7/2021 15:02:57.6\t19.983234\t36\n9/7/2021 15:03:57.6\t20.142417\t35.2\n9/7/2021 15:04:57.6\t19.810209\t35.2\n9/7/2021 15:05:57.6\t19.740999\t35.2\n9/7/2021 15:06:57.6\t19.819437\t35.2\n9/7/2021 15:07:57.6\t19.960164\t35.2\n9/7/2021 15:08:57.6\t19.824051\t35.2\n9/7/2021 15:09:57.6\t19.814823\t35.2\n9/7/2021 15:10:57.6\t20.112426\t35.2\n9/7/2021 15:11:57.6\t19.888647\t35.2\n9/7/2021 15:12:57.6\t19.939401\t35.2\n9/7/2021 15:13:57.6\t19.8402\t35.2\n9/7/2021 15:14:57.6\t19.95555\t33.8\n9/7/2021 15:15:57.6\t19.757148\t33.8\n9/7/2021 15:16:57.6\t19.687938\t33.8\n9/7/2021 15:17:57.6\t19.641798\t33.8\n9/7/2021 15:18:57.6\t19.676403\t33.8\n9/7/2021 15:19:57.6\t19.683324\t33.8\n9/7/2021 15:20:57.6\t19.514913\t33.8\n9/7/2021 15:21:57.6\t19.800981\t33.8\n9/7/2021 15:22:57.6\t19.484922\t33.8\n9/7/2021 15:23:57.6\t19.565667\t33.8\n9/7/2021 15:24:57.6\t19.637184\t33.8\n9/7/2021 15:25:57.6\t19.535676\t33.8\n9/7/2021 15:26:57.6\t19.791753\t33.8\n9/7/2021 15:27:57.6\t19.683324\t33.8\n9/7/2021 15:28:57.6\t19.759455\t33.8\n9/7/2021 15:29:57.6\t19.595658\t33.8\n9/7/2021 15:30:57.6\t19.639491\t33.8\n9/7/2021 15:31:57.6\t19.844814\t33.8\n9/7/2021 15:32:57.6\t19.754841\t33.8\n9/7/2021 15:33:57.6\t19.692552\t33.8\n9/7/2021 15:34:57.6\t19.70178\t33.8\n9/7/2021 15:35:57.6\t19.519527\t33.8\n9/7/2021 15:36:57.6\t19.394949\t33.8\n9/7/2021 15:37:57.6\t19.757148\t33.8\n9/7/2021 15:38:57.6\t19.662561\t33.8\n9/7/2021 15:39:57.6\t19.6095\t33.8\n9/7/2021 15:40:57.6\t19.614114\t33.8\n9/7/2021 15:41:57.6\t19.634877\t33.8\n9/7/2021 15:42:57.6\t19.711008\t33.8\n9/7/2021 15:43:57.6\t19.729464\t33.8\n9/7/2021 15:44:57.6\t19.740999\t33.8\n9/7/2021 15:45:57.6\t19.542597\t33.8\n9/7/2021 15:46:57.6\t19.468773\t33.8\n9/7/2021 15:47:57.6\t19.697166\t33.8\n9/7/2021 15:48:57.6\t19.717929\t33.8\n9/7/2021 15:49:57.6\t19.812516\t33.8\n9/7/2021 15:50:57.6\t19.653333\t33.8\n9/7/2021 15:51:57.6\t19.602579\t33.8\n9/7/2021 15:52:57.6\t19.706394\t33.8\n9/7/2021 15:53:57.6\t19.90941\t33.8\n9/7/2021 15:54:57.6\t19.79406\t33.8\n9/7/2021 15:55:57.6\t19.821744\t33.8\n9/7/2021 15:56:57.6\t19.830972\t33.8\n9/7/2021 15:57:57.6\t19.674096\t33.8\n9/7/2021 15:58:57.6\t19.800981\t33.8\n9/7/2021 15:59:57.6\t19.819437\t33.8\n9/7/2021 16:00:57.6\t19.856349\t33.8\n9/7/2021 16:01:57.6\t19.745613\t33.8\n9/7/2021 16:02:57.6\t19.754841\t33.8\n9/7/2021 16:03:57.6\t19.621035\t33.8\n9/7/2021 16:04:57.6\t19.722543\t33.8\n9/7/2021 16:05:57.6\t19.824051\t33.8\n9/7/2021 16:06:57.6\t19.884033\t33.8\n9/7/2021 16:07:57.6\t19.784832\t33.8\n9/7/2021 16:08:57.6\t19.824051\t33.8\n9/7/2021 16:09:57.6\t19.833279\t33.8\n9/7/2021 16:10:57.6\t19.88634\t33.8\n9/7/2021 16:11:57.6\t19.983234\t33.8\n9/7/2021 16:12:57.6\t19.687938\t33.8\n9/7/2021 16:13:57.6\t20.022453\t33.8\n9/7/2021 16:14:57.6\t19.74792\t33.8\n9/7/2021 16:15:57.6\t19.893261\t33.8\n9/7/2021 16:16:57.6\t19.757148\t33.8\n9/7/2021 16:17:57.6\t19.911717\t33.8\n9/7/2021 16:18:57.6\t19.754841\t33.8\n9/7/2021 16:19:57.6\t19.722543\t33.8\n9/7/2021 16:20:57.6\t19.856349\t33.8\n9/7/2021 16:21:57.6\t19.77099\t33.8\n9/7/2021 16:22:57.6\t20.040909\t33.8\n9/7/2021 16:23:57.6\t20.022453\t33.8\n9/7/2021 16:24:57.6\t19.810209\t33.8\n9/7/2021 16:25:57.6\t19.667175\t33.8\n9/7/2021 16:26:57.6\t19.842507\t33.8\n9/7/2021 16:27:57.6\t19.798674\t33.8\n9/7/2021 16:28:57.6\t19.773297\t33.8\n9/7/2021 16:29:57.6\t19.851735\t33.8\n9/7/2021 16:30:57.6\t19.805595\t33.8\n9/7/2021 16:31:57.6\t19.738692\t33.8\n9/7/2021 16:32:57.6\t19.957857\t33.8\n9/7/2021 16:33:57.6\t19.842507\t33.8\n9/7/2021 16:34:57.6\t19.77099\t33.8\n9/7/2021 16:35:57.6\t19.812516\t33.8\n9/7/2021 16:36:57.6\t19.849428\t33.8\n9/7/2021 16:37:57.6\t19.946322\t33.8\n9/7/2021 16:38:57.6\t19.768683\t33.8\n9/7/2021 16:39:57.6\t19.934787\t33.8\n9/7/2021 16:40:57.6\t19.764069\t33.8\n9/7/2021 16:41:57.6\t20.063979\t33.8\n9/7/2021 16:42:57.6\t19.766376\t33.8\n9/7/2021 16:43:57.6\t19.994769\t33.8\n9/7/2021 16:44:57.6\t19.925559\t33.8\n9/7/2021 16:45:57.6\t19.877112\t33.8\n9/7/2021 16:46:57.6\t19.844814\t33.8\n9/7/2021 16:47:57.6\t19.851735\t33.8\n9/7/2021 16:48:57.6\t19.897875\t33.8\n9/7/2021 16:49:57.6\t19.77099\t33.8\n9/7/2021 16:50:57.6\t19.997076\t33.8\n9/7/2021 16:51:57.6\t19.987848\t33.8\n9/7/2021 16:52:57.6\t20.022453\t33.8\n9/7/2021 16:53:57.6\t19.974006\t33.8\n9/7/2021 16:54:57.6\t19.907103\t33.8\n9/7/2021 16:55:57.6\t19.976313\t33.8\n9/7/2021 16:56:57.6\t19.819437\t33.8\n9/7/2021 16:57:57.6\t20.029374\t33.8\n9/7/2021 16:58:57.6\t19.766376\t33.8\n9/7/2021 16:59:57.6\t19.851735\t33.8\n9/7/2021 17:00:57.6\t19.990155\t33.8\n9/7/2021 17:01:57.6\t19.957857\t33\n9/7/2021 17:02:57.6\t19.743306\t33\n9/7/2021 17:03:57.6\t19.810209\t33\n9/7/2021 17:04:57.6\t19.814823\t33\n9/7/2021 17:05:57.6\t19.740999\t33\n9/7/2021 17:06:57.6\t19.881726\t33\n9/7/2021 17:07:57.6\t19.750227\t33\n9/7/2021 17:08:57.6\t19.768683\t33\n9/7/2021 17:09:57.6\t19.74792\t33\n9/7/2021 17:10:57.6\t19.849428\t33\n9/7/2021 17:11:57.6\t19.704087\t33\n9/7/2021 17:12:57.6\t19.65564\t33\n9/7/2021 17:13:57.6\t19.729464\t33\n9/7/2021 17:14:57.6\t19.704087\t33\n9/7/2021 17:15:57.6\t19.870191\t33\n9/7/2021 17:16:57.6\t19.584123\t33\n9/7/2021 17:17:57.6\t19.824051\t33\n9/7/2021 17:18:57.6\t19.706394\t33\n9/7/2021 17:19:57.6\t19.847121\t33\n9/7/2021 17:34:51.0\t19.392771216097984\t33\n9/7/2021 17:35:51.0\t19.142060367454064\t33\n9/7/2021 17:36:51.0\t19.49229002624672\t0\n9/7/2021 17:37:51.0\t13.913495188101493\t\n9/7/2021 17:38:51.0\t12.81496062992126\t\n9/7/2021 17:39:51.0\t11.50590551181103\t\n9/7/2021 17:40:51.0\t10.501148293963254\t\n9/7/2021 17:41:51.0\t9.706911636045497\t\n9/7/2021 17:42:51.0\t9.071522309711284\t\n9/7/2021 17:43:51.0\t8.558617672790902\t\n9/7/2021 17:44:51.0\t8.128007436570435\t\n9/7/2021 17:45:51.0\t7.7567257217847825\t\n9/7/2021 17:46:51.0\t7.423720472440948\t\n9/7/2021 17:47:51.0\t7.134733158355203\t\n9/7/2021 17:48:51.0\t6.801727909011376\t\n9/7/2021 17:49:51.0\t6.646708223972006\t\n9/7/2021 17:50:51.0\t6.510826771653541\t\n9/7/2021 17:51:51.0\t6.388342082239724\t\n9/7/2021 17:52:51.0\t6.271598862642172\t\n9/7/2021 17:53:51.0\t6.1472003499562575\t\n9/7/2021 17:54:51.0\t6.0304571303587124\t\n9/7/2021 17:55:51.0\t5.913713910761153\t\n9/7/2021 17:56:51.0\t5.80271216097988\t\n9/7/2021 17:57:51.0\t5.685968941382328\t\n9/7/2021 17:58:51.0\t5.580708661417326\t\n9/7/2021 17:59:51.0\t5.481189851268589\t\n9/7/2021 18:00:51.0\t5.383584864391949\t\n9/7/2021 18:01:51.0\t5.289807524059491\t\n9/7/2021 18:02:51.0\t5.2036854768154015\t\n9/7/2021 18:03:51.0\t5.123304899387577\t\n9/7/2021 18:04:51.0\t5.050579615048115\t\n9/7/2021 18:05:51.0\t4.9816819772528405\t\n9/7/2021 18:06:51.0\t4.914698162729664\t\n9/7/2021 18:07:51.0\t4.853455818022752\t\n9/7/2021 18:08:51.0\t4.797954943132112\t\n9/7/2021 18:09:51.0\t4.734798775153102\t\n9/7/2021 18:10:51.0\t4.692694663167103\t\n9/7/2021 18:11:51.0\t4.63719378827647\t\n9/7/2021 18:12:51.0\t4.593175853018373\t\n9/7/2021 18:13:51.0\t4.5510717410323736\t\n9/7/2021 18:14:51.0\t4.507053805774284\t\n9/7/2021 18:15:51.0\t4.470691163604556\t\n9/7/2021 18:16:51.0\t4.432414698162724\t\n9/7/2021 18:17:51.0\t4.39605205599301\t\n9/7/2021 18:18:51.0\t4.365430883639547\t\n9/7/2021 18:19:51.0\t4.32906824146982\t\n9/7/2021 18:20:51.0\t4.290791776027994\t\n9/7/2021 18:21:51.0\t4.260170603674538\t\n9/7/2021 18:22:51.0\t4.2295494313210895\t\n9/7/2021 18:23:51.0\t4.193186789151362\t\n9/7/2021 18:24:51.0\t4.168307086614178\t\n9/7/2021 18:25:51.0\t4.137685914260722\t\n9/7/2021 18:26:51.0\t4.099409448818896\t\n9/7/2021 18:27:51.0\t4.0687882764654475\t\n9/7/2021 18:28:51.0\t4.0381671041119915\t\n9/7/2021 18:29:51.0\t4.0132874015748\t\n9/7/2021 18:30:51.0\t3.9826662292213584\t\n9/7/2021 18:31:51.0\t3.957786526684167\t\n9/7/2021 18:32:51.0\t3.9214238845144394\t\n9/7/2021 18:33:51.0\t3.896544181977255\t\n9/7/2021 18:34:51.0\t3.871664479440078\t\n9/7/2021 18:35:51.0\t3.841043307086615\t\n9/7/2021 18:36:51.0\t3.810422134733166\t\n9/7/2021 18:37:51.0\t3.7855424321959816\t\n9/7/2021 18:38:51.0\t3.7549212598425186\t\n9/7/2021 18:39:51.0\t3.7300415573053343\t\n9/7/2021 18:40:51.0\t3.6994203849518854\t\n9/7/2021 18:41:51.0\t3.68028215223098\t\n9/7/2021 18:42:51.0\t3.643919510061238\t\n9/7/2021 18:43:51.0\t3.6247812773403325\t\n9/7/2021 18:44:51.0\t3.5941601049868837\t\n9/7/2021 18:45:51.0\t3.5635389326334277\t\n9/7/2021 18:46:51.0\t3.5386592300962363\t\n9/7/2021 18:47:51.0\t3.513779527559052\t\n9/7/2021 18:48:51.0\t3.4774168853893315\t\n9/7/2021 18:49:51.0\t3.4582786526684117\t\n9/7/2021 18:50:51.0\t3.427657480314963\t\n9/7/2021 18:51:51.0\t3.397036307961507\t\n9/7/2021 18:52:51.0\t3.3721566054243226\t\n9/7/2021 18:53:51.0\t3.3415354330708595\t\n9/7/2021 18:54:51.0\t3.3166557305336823\t\n9/7/2021 18:55:51.0\t3.2860345581802264\t\n9/7/2021 18:56:51.0\t3.261154855643049\t\n9/7/2021 18:57:51.0\t3.236275153105865\t\n9/7/2021 18:58:51.0\t3.205653980752409\t\n9/7/2021 18:59:51.0\t3.1807742782152246\t\n9/7/2021 19:00:51.0\t3.1558945756780403\t\n9/7/2021 19:01:51.0\t3.1252734033245844\t\n9/7/2021 19:02:51.0\t3.1003937007874\t\n9/7/2021 19:03:51.0\t3.069772528433944\t\n9/7/2021 19:04:51.0\t3.044892825896767\t\n9/7/2021 19:05:51.0\t3.021926946631673\t\n9/7/2021 19:06:51.0\t2.9970472440944818\t\n9/7/2021 19:07:51.0\t2.9721675415573117\t\n9/7/2021 19:08:51.0\t2.9472878390201274\t\n9/7/2021 19:09:51.0\t2.922408136482943\t\n9/7/2021 19:10:51.0\t2.8975284339457517\t\n9/7/2021 19:11:51.0\t2.866907261592303\t\n9/7/2021 19:12:51.0\t2.8420275590551185\t\n9/7/2021 19:13:51.0\t2.8114063867016625\t\n9/7/2021 19:14:51.0\t2.7865266841644782\t\n9/7/2021 19:15:51.0\t2.7673884514435656\t\n9/7/2021 19:16:51.0\t2.744422572178479\t\n9/7/2021 19:17:51.0\t2.7118875765529324\t\n9/7/2021 19:18:51.0\t2.688921697287846\t\n9/7/2021 19:19:51.0\t2.6640419947506615\t\n9/7/2021 19:20:51.0\t2.644903762029749\t\n9/7/2021 19:21:51.0\t2.614282589676293\t\n9/7/2021 19:22:51.0\t2.5951443569553803\t\n9/7/2021 19:23:51.0\t2.5645231846019243\t\n9/7/2021 19:24:51.0\t2.5453849518810188\t\n9/7/2021 19:25:51.0\t2.522419072615925\t\n9/7/2021 19:26:51.0\t2.4975393700787407\t\n9/7/2021 19:27:51.0\t2.478401137357835\t\n9/7/2021 19:28:51.0\t2.453521434820651\t\n9/7/2021 19:29:51.0\t2.4343832020997382\t\n9/7/2021 19:30:51.0\t2.4114173228346445\t\n9/7/2021 19:31:51.0\t2.378882327209105\t\n9/7/2021 19:32:51.0\t2.361657917760283\t\n9/7/2021 19:33:51.0\t2.3425196850393775\t\n9/7/2021 19:34:51.0\t2.317639982502193\t\n9/7/2021 19:35:51.0\t2.300415573053378\t\n9/7/2021 19:36:51.0\t2.2755358705161868\t\n9/7/2021 19:37:51.0\t2.2506561679790025\t\n9/7/2021 19:38:51.0\t2.225776465441818\t\n9/7/2021 19:39:51.0\t2.208552055993003\t\n9/7/2021 19:40:51.0\t2.183672353455819\t\n9/7/2021 19:41:51.0\t2.1645341207349063\t\n9/7/2021 19:42:51.0\t2.139654418197729\t\n9/7/2021 19:43:51.0\t2.1224300087489\t\n9/7/2021 19:44:51.0\t2.0975503062117298\t\n9/7/2021 19:45:51.0\t2.07841207349081\t\n9/7/2021 19:46:51.0\t2.061187664041995\t\n9/7/2021 19:47:51.0\t2.0363079615048107\t\n9/7/2021 19:48:51.0\t2.0248250218722674\t\n9/7/2021 19:49:51.0\t1.9999453193350831\t\n9/7/2021 19:50:51.0\t1.9750656167978988\t\n9/7/2021 19:51:51.0\t1.9559273840769933\t\n9/7/2021 19:52:51.0\t1.94444444444445\t\n9/7/2021 19:53:51.0\t1.9195647419072657\t\n9/7/2021 19:54:51.0\t1.8946850393700814\t\n9/7/2021 19:55:51.0\t1.8774606299212593\t\n9/7/2021 19:56:51.0\t1.8583223972003537\t\n9/7/2021 19:57:51.0\t1.8334426946631694\t\n9/7/2021 19:58:51.0\t1.8162182852143474\t\n9/7/2021 19:59:51.0\t1.791338582677163\t\n9/7/2021 20:00:51.0\t1.774114173228348\t\n9/7/2021 20:01:51.0\t1.7607174103237142\t\n9/7/2021 20:02:51.0\t1.7415791776028016\t\n9/7/2021 20:03:51.0\t1.718613298337715\t\n9/7/2021 20:04:51.0\t1.6994750656168023\t\n9/7/2021 20:05:51.0\t1.674595363079618\t\n9/7/2021 20:06:51.0\t1.657370953630803\t\n9/7/2021 20:07:51.0\t1.6382327209098904\t\n9/7/2021 20:08:51.0\t1.6248359580052565\t\n9/7/2021 20:09:51.0\t1.6018700787401556\t\n9/7/2021 20:10:51.0\t1.5827318460192572\t\n9/7/2021 20:11:51.0\t1.5635936132983375\t\n9/7/2021 20:12:51.0\t1.5463692038495225\t\n9/7/2021 20:13:51.0\t1.527230971128617\t\n9/7/2021 20:14:51.0\t1.5100065616797949\t\n9/7/2021 20:15:51.0\t1.4908683289588822\t\n9/7/2021 20:16:51.0\t1.4717300962379696\t\n9/7/2021 20:17:51.0\t1.4545056867891546\t\n9/7/2021 20:18:51.0\t1.435367454068242\t\n9/7/2021 20:19:51.0\t1.4181430446194199\t\n9/7/2021 20:20:51.0\t1.3932633420822356\t\n9/7/2021 20:21:51.0\t1.3741251093613371\t\n9/7/2021 20:22:51.0\t1.356900699912508\t\n9/7/2021 20:23:51.0\t1.3377624671916024\t\n9/7/2021 20:24:51.0\t1.3186242344706898\t\n9/7/2021 20:25:51.0\t1.3013998250218748\t\n9/7/2021 20:26:51.0\t1.2822615923009693\t\n9/7/2021 20:27:51.0\t1.2650371828521472\t\n9/7/2021 20:28:51.0\t1.2458989501312274\t\n9/7/2021 20:29:51.0\t1.2210192475940502\t\n9/7/2021 20:30:51.0\t1.196139545056873\t\n9/7/2021 20:31:51.0\t1.1846566054243226\t\n9/7/2021 20:32:51.0\t1.165518372703417\t\n9/7/2021 20:33:51.0\t1.148293963254595\t\n9/7/2021 20:34:51.0\t1.1234142607174178\t\n9/7/2021 20:35:51.0\t1.104276027996498\t\n9/7/2021 20:36:51.0\t1.0813101487314114\t\n9/7/2021 20:37:51.0\t1.0621719160104988\t\n9/7/2021 20:38:51.0\t1.0430336832895932\t\n9/7/2021 20:39:51.0\t1.0200678040244995\t\n9/7/2021 20:40:51.0\t0.9951881014873152\t\n9/7/2021 20:41:51.0\t0.9760498687664096\t\n9/7/2021 20:42:51.0\t0.9511701662292253\t\n9/7/2021 20:43:51.0\t0.9339457567804033\t\n9/7/2021 20:44:51.0\t0.9071522309711355\t\n9/7/2021 20:45:51.0\t0.8841863517060347\t\n9/7/2021 20:46:51.0\t0.8593066491688504\t\n9/7/2021 20:47:51.0\t0.8401684164479448\t\n9/7/2021 20:48:51.0\t0.8152887139107605\t\n9/7/2021 20:49:51.0\t0.7980643044619455\t\n9/7/2021 20:50:51.0\t0.7731846019247612\t\n9/7/2021 20:51:51.0\t0.7540463692038486\t\n9/7/2021 20:52:51.0\t0.7368219597550336\t\n9/7/2021 20:53:51.0\t0.7234251968503997\t\n9/7/2021 20:54:51.0\t0.717683727034121\t\n9/7/2021 20:55:51.0\t0.717683727034121\t\n9/7/2021 20:56:51.0\t0.7119422572178493\t\n9/7/2021 20:57:51.0\t0.7119422572178493\t\n9/7/2021 20:58:51.0\t0.7119422572178493\t\n9/7/2021 20:59:51.0\t0.7062007874015777\t\n9/7/2021 21:00:51.0\t0.7062007874015777\t\n9/7/2021 21:01:51.0\t0.7062007874015777\t\n9/7/2021 21:02:51.0\t0.7062007874015777\t\n9/7/2021 21:03:51.0\t0.7062007874015777\t\n9/7/2021 21:04:51.0\t0.7062007874015777\t\n9/7/2021 21:05:51.0\t0.7062007874015777\t\n9/7/2021 21:06:51.0\t0.7062007874015777\t\n9/7/2021 21:07:51.0\t0.7004593175852989\t\n9/7/2021 21:08:51.0\t0.7062007874015777\t\n9/7/2021 21:09:51.0\t0.7004593175852989\t\n9/7/2021 21:10:51.0\t0.7004593175852989\t\n9/7/2021 21:11:51.0\t0.7004593175852989\t\n9/7/2021 21:12:51.0\t0.6947178477690343\t\n9/7/2021 21:13:51.0\t0.6928040244969438\t\n9/7/2021 21:14:51.0\t0.6947178477690343\t\n9/7/2021 21:15:51.0\t0.6947178477690343\t\n9/7/2021 21:16:51.0\t0.6947178477690343\t\n9/7/2021 21:17:51.0\t0.6889763779527556\t\n9/7/2021 21:18:51.0\t0.6889763779527556\t\n9/7/2021 21:19:51.0\t0.6755796150481217\t\n9/7/2021 21:20:51.0\t0.6813210848644005\t\n9/7/2021 21:21:51.0\t0.6755796150481217\t\n9/7/2021 21:22:51.0\t0.6755796150481217\t\n9/7/2021 21:23:51.0\t0.66983814523185\t\n9/7/2021 21:24:51.0\t0.66983814523185\t\n9/7/2021 21:25:51.0\t0.66983814523185\t\n9/7/2021 21:26:51.0\t0.66983814523185\t\n9/7/2021 21:27:51.0\t0.6640966754155784\t\n9/7/2021 21:28:51.0\t0.6640966754155784\t\n9/7/2021 21:29:51.0\t0.6640966754155784\t\n9/7/2021 21:30:51.0\t0.6640966754155784\t\n9/7/2021 21:31:51.0\t0.6640966754155784\t\n9/7/2021 21:32:51.0\t0.6583552055992996\t\n9/7/2021 21:33:51.0\t0.6506999125109445\t\n9/7/2021 21:34:51.0\t0.6506999125109445\t\n9/7/2021 21:35:51.0\t0.6506999125109445\t\n9/7/2021 21:36:51.0\t0.6449584426946586\t\n9/7/2021 21:37:51.0\t0.6449584426946586\t\n9/7/2021 21:38:51.0\t0.639216972878387\t\n9/7/2021 21:39:51.0\t0.639216972878387\t\n9/7/2021 21:40:51.0\t0.6334755030621153\t\n9/7/2021 21:41:51.0\t0.6277340332458436\t\n9/7/2021 21:42:51.0\t0.6200787401574814\t\n9/7/2021 21:43:51.0\t0.6143372703412027\t\n9/7/2021 21:44:51.0\t0.6085958005249452\t\n9/7/2021 21:45:51.0\t0.6085958005249452\t\n9/7/2021 21:46:51.0\t0.6028543307086593\t\n9/7/2021 21:47:51.0\t0.5971128608923877\t\n9/7/2021 21:48:51.0\t0.5894575678040255\t\n9/7/2021 21:49:51.0\t0.5894575678040255\t\n9/7/2021 21:50:51.0\t0.5837160979877538\t\n9/7/2021 21:51:51.0\t0.5837160979877538\t\n9/7/2021 21:52:51.0\t0.5779746281714822\t\n9/7/2021 21:53:51.0\t0.5779746281714822\t\n9/7/2021 21:54:51.0\t0.5779746281714822\t\n9/7/2021 21:55:51.0\t0.5722331583552034\t\n9/7/2021 21:56:51.0\t0.5722331583552034\t\n9/7/2021 21:57:51.0\t0.5722331583552034\t\n9/7/2021 21:58:51.0\t0.5664916885389388\t\n9/7/2021 21:59:51.0\t0.5722331583552034\t\n9/7/2021 22:00:51.0\t0.5664916885389388\t\n9/7/2021 22:01:51.0\t0.5664916885389388\t\n9/7/2021 22:02:51.0\t0.5664916885389388\t\n9/7/2021 22:03:51.0\t0.5664916885389388\t\n9/7/2021 22:04:51.0\t0.5664916885389388\t\n9/7/2021 22:05:51.0\t0.5664916885389388\n";
+</script>
+<script>
+// Calculation engine: reproduces the Stormwater Infiltration Workbook (Jan 14 2026).
+// Full-precision pi (the original workbook used 3.14).
+const PI = Math.PI;
+const USCS = ['GW','GP','GW-GM','GP-GM','GM','SW','SP','SW-SM','SP-SM','SM'];
+const SILTY = new Set(['GM','SM']); // >12% silt
+// Z1,Z2,Z3 sets: [silty? 1 : 0]
+const ZSETS = {
+  uncasedLow:  [[2.03,0.207,0.98],[2.11,0.192,0.91]],
+  uncasedHigh: [[2.11,0.0273,0.605],[2.04,0.0224,0.547]],
+  casedLow:    [[2.45,0.214,0.93],[3.06,0.12,0.674]],
+  casedHigh:   [[1.87,0.0354,0.501],[2.32,0.0286,0.463]],
+};
+// Soil types: alpha* in 1/m (ft = *0.305), recharge CFr by H/re <0.3, 0.3-3, >3
+const SOILS = [
+  ['Qvt','Glacial till',1.17,[0.7,0.8,0.95]],
+  ['Silty Qva','Silty advance outwash',1.33,[0.95,0.95,0.95]],
+  ['F Qva','Fine advance outwash',2.5,[1,1,1]],
+  ['F-M Qva','Fine-medium advance outwash',3.9,[1,1,1]],
+  ['F-C Qva','Fine-coarse advance outwash',25,[1,1,1]],
+  ['St F Sand','Silty fine sand',1.8,[0.7,0.8,0.9]],
+  ['St F-C Sand','Silty fine-coarse sand',5.5,[0.9,0.9,0.9]],
+  ['F Sand','Fine sand',3.5,[1,1,1]],
+  ['M Sand','Medium sand',11,[1,1,1]],
+  ['Sd Gravel','Sandy gravel',57,[1,1,1]],
+];
+const soil = k => SOILS.find(s => s[0] === k) || SOILS[0];
+const alphaFt = k => soil(k)[2] * 0.305;
+const zFor = (cased, ratio, uscs) => {
+  const set = cased ? (ratio <= 20 ? ZSETS.casedLow : ZSETS.casedHigh) : (ratio <= 20 ? ZSETS.uncasedLow : ZSETS.uncasedHigh);
+  return set[SILTY.has(uscs) ? 1 : 0];
+};
+const shape = (ratio, z) => Math.pow(ratio / (z[0] + z[1] * ratio), z[2]);
+
+const FACILITIES = [
+  ['Bioretention facility','Horizontal'],
+  ['Permeable pavement','Horizontal'],
+  ['Shallow basin (Hmax < re)','Horizontal'],
+  ['Deep basin (Hmax > re)','Drywell'],
+  ['Shallow trench (Hmax < re)','Horizontal'],
+  ['Deep trench (Hmax > re)','Drywell'],
+  ['Drywell','Drywell'], // single drywell type; CLOGdia comes from the diameter entered
+];
+const PRETREAT = [['Filter media (no compost)',1],['Settlement sump or basin',0.9],['Filter media with compost',0.8],['None',0.8]];
+const SURFACES = [['Roof',1],['Foot traffic only',1],['Parking',0.9],['Low traffic road',0.9],['Lawn',0.9],['Landscaping',0.8],['High traffic road',0.8]];
+const MTEST_CATS = [['<5%',1],['5-10%',0.95],['>10%',0.9]];
+
+// ---------- Test data ----------
+function parseDate(s) {
+  s = s.trim();
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})[ T]+(\d{1,2}):(\d{2})(?::(\d{1,2}(?:\.\d+)?))?\s*([AaPp][Mm])?$/);
+  if (m) {
+    let y = +m[3]; if (y < 100) y += 2000;
+    let h = +m[4]; const ap = (m[7] || '').toUpperCase();
+    if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+    return Date.UTC(y, m[1] - 1, +m[2], h, +m[5]) + (m[6] ? +m[6] * 1000 : 0);
+  }
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T]+(\d{1,2}):(\d{2})(?::(\d{1,2}(?:\.\d+)?))?/);
+  if (m) return Date.UTC(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) + (m[6] ? +m[6] * 1000 : 0);
+  m = s.match(/^(\d{1,2}):(\d{2})(?::(\d{1,2}(?:\.\d+)?))?\s*([AaPp][Mm])?$/);
+  if (m) {
+    let h = +m[1]; const ap = (m[4] || '').toUpperCase();
+    if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+    return Date.UTC(2000, 0, 1, h, +m[2]) + (m[3] ? +m[3] * 1000 : 0);
+  }
+  return NaN;
+}
+const num = s => { s = String(s ?? '').trim().replace(/,/g, ''); return s === '' ? NaN : Number(s); };
+
+// Paste format: Date/Time <tab> Head (ft) [<tab> Time (min)] <tab> Flow (gpm)
+// First column may also be elapsed minutes, or an Excel serial date.
+function parseData(text) {
+  const rows = []; let t0 = null, skipped = 0;
+  for (const line of String(text || '').split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const c = line.split(/\t|,|;/).map(x => x.trim());
+    if (c.length < 2) { skipped++; continue; }
+    const head = num(c[1]);
+    let flow = c.length >= 4 ? num(c[3]) : num(c[2]);
+    if (isNaN(head)) { skipped++; continue; }
+    let ms; const n0 = num(c[0]);
+    if (!isNaN(n0)) ms = n0 > 20000 ? Math.round((n0 - 25569) * 864e5) : null;
+    else ms = parseDate(c[0]);
+    let t;
+    if (ms === null) t = n0;
+    else if (isNaN(ms)) { skipped++; continue; }
+    else { if (t0 === null) t0 = ms; t = Math.round((ms - t0) / 60000); }
+    rows.push({ t, head, flow: isNaN(flow) ? null : flow, label: c[0] });
+  }
+  return { rows, skipped };
+}
+
+// Rows with corrected head, cumulative volume (per workbook: F = F_prev + D_prev*(C - C_prev)).
+function prepRows(rows, corr) {
+  return rows.map((r, i) => ({ ...r, eh: r.head + corr, cfd: (r.flow || 0) * 1440 / 7.48 }));
+}
+// VLOOKUP approximate: last row with t <= x (assumes ascending times)
+function lookup(rows, x) {
+  let best = null;
+  for (const r of rows) { if (r.t <= x) best = r; else break; }
+  return best;
+}
+function volume(rows, start, end) {
+  let v = 0, prev = null;
+  for (const r of rows) {
+    if (r.t < start || r.t > end) continue;
+    if (prev) v += (prev.flow || 0) * (r.t - prev.t);
+    prev = r;
+  }
+  return v;
+}
+function lastHour(rows, ss) {
+  const a = lookup(rows, ss), b = lookup(rows, ss - 60);
+  if (!a || !b) return null;
+  const dh = (a.eh - b.eh) / b.eh, dq = (a.flow - b.flow) / b.flow;
+  return { dh, dq, d: dh - dq };
+}
+
+// Corrections applied per Scott: full-precision pi, Kd x CFf, Msize 0.9 (2,000-5,000 ft2), well Mtest checks 0.1.
+function analyzeTest(test, an, mode) {
+  const p = test.p, rows = prepRows(parseData(test.data).rows, +p.corr || 0);
+  const out = { rows, warn: [] };
+  if (!rows.length) { out.err = 'No data rows yet. Paste the logger data above.'; return out; }
+  const r = lookup(rows, an.ss);
+  if (!r) { out.err = 'Steady-state time is before the first reading.'; return out; }
+  const H = r.eh, Qgpm = r.flow ?? 0, Q = Qgpm * 1440 / 7.48;
+  const a = alphaFt(p.soil);
+  let re, L = null, method = 'Uncased', ratio;
+  if (test.type === 'pit') {
+    re = Math.sqrt((+p.len * +p.wid) / PI);
+    ratio = H / re;
+  } else {
+    re = +p.re;
+    L = Math.min(+p.sandMax, H);
+    method = H <= +p.trans * L ? 'Uncased' : 'Cased';
+    ratio = method === 'Uncased' ? H / re : L / re;
+  }
+  const z = zFor(method === 'Cased', ratio, p.uscs), C = shape(ratio, z);
+  const Kb = method === 'Uncased'
+    ? C * Q / (2 * PI * H * H + PI * re * re * C + 2 * PI * H / a)
+    : C * Q / (2 * PI * H * L + PI * re * re * C + 2 * PI * L / a);
+  const lh = lastHour(rows, an.ss);
+  let Mtest = null;
+  if (lh) {
+    // Well Test sheet originally compared with -0.1; corrected to 0.1 per Scott (matches Pit Test and Guide Table 6).
+    const d = lh.d;
+    Mtest = d < 0.05 ? 1 : d < 0.1 ? 0.95 : 0.9;
+  }
+  const Msoil = Kb < 2 ? 1 : Kb < 10 ? 0.95 : 0.9;
+  const vol = volume(rows, an.start ?? rows[0].t, an.end ?? rows[rows.length - 1].t);
+  Object.assign(out, { H, Qgpm, Q, a, re, L, method, ratio, z, C, Kb, lh, Mtest, Msoil, vol, at: r.t });
+  return out;
+}
+
+// ---------- Correction factors ----------
+const OLD_DRYWELLS = ['Small diameter drywell (<36 in.)', 'Large diameter drywell (>36 in.)'];
+const facName = f => OLD_DRYWELLS.includes(f) ? 'Drywell' : f;
+function facType(f) { f = facName(f); return (FACILITIES.find(x => x[0] === f) || FACILITIES[0])[1]; }
+function correction(o, mode) {
+  const Kb = +o.Kb;
+  const CFf = o.flowVerified === 'Yes' ? 1 : 0.9;
+  const hre = +o.Hmax / +o.re;
+  const col = hre < 0.3 ? 0 : hre < 3 ? 1 : 2;
+  const CFr = soil(o.soil)[3][col];
+  const ft = facType(o.facility);
+  const CFw = o.testType === 'Pit' ? 1 : ft === 'Drywell' ? 1 : 0.5;
+  const area = +o.area, depth = +o.depth;
+  const Mtest = (MTEST_CATS.find(m => m[0] === o.mtestCat) || MTEST_CATS[0])[1];
+  const Msoil = Kb < 2 ? 1 : Kb < 10 ? 0.95 : 0.9;
+  const Msize = area < 2000 ? 1 : area < 5000 ? 0.9 : area < 10000 ? 0.8 : null; // Guide Table 6
+  const Mdepth = depth > 10 ? 1 : depth > 5 ? 0.9 : 0.8;
+  const CFm = area < 10000 ? Mtest * Msoil * Msize * Mdepth : null; // null = mounding assessment required
+  const load = (SURFACES.find(s => s[0] === o.surface) || SURFACES[0])[1];
+  const pre = (o.facility === FACILITIES[0][0] || o.facility === FACILITIES[1][0]) ? 1 : (PRETREAT.find(s => s[0] === o.pretreat) || PRETREAT[0])[1];
+  const maint = (+o.maint <= 1 || o.facility === FACILITIES[1][0]) ? 1 : +o.maint <= 3 ? 0.9 : 0.8;
+  // Diameter applies only when the facility is a drywell; otherwise CLOGdia = 1
+  const dia = facName(o.facility) !== 'Drywell' ? 1 : +o.dia > 3 ? 1 : 0.8;
+  const CFc = load * pre * maint * dia;
+  const CFu = +o.CFu;
+  const Kd = Kb * CFf * CFr * CFu * CFw * (CFm ?? 1) * CFc; // CFf included per Guide Eq. 6 (workbook B41 corrected)
+  const warn = [];
+  if (CFm === null) warn.push('More than 10,000 ft² contributes, so a mounding assessment is required. CFm is taken as 1 here.');
+  return { CFf, hre, CFr, ft, CFw, Mtest, Msoil, Msize, Mdepth, CFm, load, pre, maint, dia, CFc, CFu, Kd, warn };
+}
+
+// ---------- Capacity ----------
+function horizontal(f) {
+  const Kd = +f.Kd, Hm = +f.Hmax, A0 = +f.A0, A1 = +f.A1, a = alphaFt(f.soil);
+  const row = H => {
+    const A = A0 + (H / Hm) * (A1 - A0), re = Math.sqrt(A / PI), ratio = H / re;
+    const z = zFor(false, ratio, f.uscs), C = shape(ratio, z);
+    const hf = 2 * PI * H * H, vf = PI * re * re * C, uf = 2 * PI * H / a;
+    const Q = Kd * (hf + vf + uf) / C / 86400;
+    return { H, A, re, ratio, z, C, hf, vf, uf, Q, I: 12 * 3600 * Q / (PI * re * re), gpm: Q * 7.48 * 60 };
+  };
+  const design = row(Hm / 2);
+  const rows = Array.from({ length: 20 }, (_, i) => row(Hm * (i + 1) / 20));
+  return { a, design, rows, maxQ: Math.max(...rows.map(r => r.Q)), deep: Math.sqrt(A1 / PI) < Hm };
+}
+function drywell(f) {
+  const Kd = +f.Kd, Hm = +f.Hmax, L = +f.L, re = +f.re, tr = +f.trans, a = alphaFt(f.soil);
+  const rows = Array.from({ length: 20 }, (_, i) => {
+    const H = Hm * (i + 1) / 20, cased = !(H <= L * tr);
+    const ratio = cased ? L / re : H / re, z = zFor(cased, ratio, f.uscs), C = shape(ratio, z);
+    const hf = cased ? 2 * PI * H * L : 2 * PI * H * H, vf = PI * re * re * C, uf = cased ? 2 * PI * L / a : 2 * PI * H / a;
+    const Q = Kd * (hf + vf + uf) / C / 86400;
+    return { H, method: cased ? 'Cased' : 'Uncased', ratio, z, C, hf, vf, uf, Q, gpm: Q * 7.48 * 60 };
+  });
+  return { a, rows, maxQ: Math.max(...rows.map(r => r.Q)) };
+}
+
+// ---------- Mounding screening ----------
+function mounding(m) {
+  const Pft = +m.P / 12;
+  const FLUXp = Pft * (+m.imp + 0.5 * +m.vegInf - 0.5 * +m.vegOff);
+  const catchA = +m.cw * +m.cl / 43560;
+  const PER = 0.1 * +m.ind / 100 + 0.5 * +m.sfr / 100 + 0.9 * +m.rural / 100;
+  const FLUXbg = Pft * catchA * PER;
+  const tot = +m.imp + +m.vegInf, d = +m.gw, dist = +m.dist;
+  const capacity = tot < 10000 / 43560 ? 'No' : (tot < 1 && d > 10) ? 'No' : (tot < 5 && d > 20) ? 'No' : (tot > 5 && d > 40) ? 'No' : 'Yes';
+  const delta = FLUXp / FLUXbg;
+  const close = (tot < 1 && dist > 200) ? 'No' : (tot < 5 && dist > 400) ? 'No' : (tot < 10 && dist > 800) ? 'No' : (tot > 10 && dist > 1500) ? 'No' : 'Yes';
+  const impacts = tot * 43560 < 10000 ? 'No' : (delta > 0.05 || close === 'Yes') ? 'Yes' : 'No';
+  return { Pft, FLUXp, catchA, PER, FLUXbg, tot, capacity, delta, close, impacts, landSum: +m.ind + +m.sfr + +m.rural };
+}
+
+const Engine = { facName, parseDate, PI, USCS, SOILS, ZSETS, FACILITIES, PRETREAT, SURFACES, MTEST_CATS, alphaFt, zFor, shape, parseData, prepRows, lookup, volume, analyzeTest, correction, facType, horizontal, drywell, mounding };
+if (typeof module !== 'undefined') module.exports = Engine;
+
+</script>
+<script>
+{
+const E = Engine;
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 8);
+const in1 = x => Number.isFinite(+x) && x !== null && x !== '' ? (+x).toFixed(1) : '–';
+const in2 = x => Number.isFinite(+x) && x !== null && x !== '' ? (+x).toFixed(2) : '–';
+const fmt = (x, d = 3) => {
+  if (x === null || x === undefined || Number.isNaN(x)) return '–';
+  if (typeof x === 'string') return x;
+  if (!isFinite(x)) return '∞';
+  const a = Math.abs(x);
+  if (a === 0) return '0';
+  if (a >= 1000) return x.toLocaleString('en-US', { maximumFractionDigits: 0 });
+  return Number(x.toPrecision(d)).toLocaleString('en-US', { maximumFractionDigits: 6 });
+};
+const pct = x => x === null || x === undefined || Number.isNaN(x) ? '–' : (x * 100).toFixed(1) + '%';
+
+// ---------- State ----------
+const sample = () => ({
+  v: 1, name: 'Example project (workbook sample data)', mode: 'workbook',
+  tests: [
+    { id: 'tp2', type: 'pit', name: 'TP-2', date: '06/08/2021', data: SAMPLE_PIT,
+      p: { corr: 0, depth: 7.5, interval: '6.5-7.5', len: 6.5, wid: 4, meter: 300, uscs: 'SP-SM', soil: 'St F-C Sand' },
+      ans: [{ id: 'a1', label: 'Steady-state test', ss: 366, start: 0, end: null }],
+      notes: 'Filled pit to 0.7 ft. Switched meters and restarted flow at 26 minutes. Adjusted meter flow as needed during test. Significant caving during test.' },
+    { id: 'b102', type: 'well', name: 'CH B-102', date: '09/07/2021', data: SAMPLE_WELL,
+      p: { corr: 3, drill: 'Sonic', depth: 42, interval: '17-42', sandMax: 24, re: 0.33, casing: 2 / 12, stickup: -0.5, meter: 17791, trans: 1.2, uscs: 'SP-SM', soil: 'F Qva' },
+      ans: [{ id: 'a1', label: 'First test (89 min), not steady', ss: 89, start: 0, end: 98 }, { id: 'a2', label: 'Second test (559 min)', ss: 559, start: 204, end: null }],
+      notes: 'Ran steady state test from 8:00-9:38. Started 2nd steady state test at 11:25, ended at 5:26 (6 hours). Did not evaluate head loss or pressure head. Probably significant head loss in screen, overestimating K.' },
+  ],
+  opts: [
+    { id: 'o1', label: 'Option 1', src: 'manual', Kb: 0.57, flowVerified: 'Yes', Hmax: 0.93, re: 2.9, soil: 'St F-C Sand', testType: 'Borehole/Well', facility: 'Shallow basin (Hmax < re)', area: 1000, depth: 3, mtestCat: '5-10%', pretreat: 'Filter media (no compost)', surface: 'Roof', maint: 2, dia: 3.3, CFu: 1 },
+    { id: 'o2', label: 'TP-2 to bioretention', src: 'tp2:a1', Kb: 0.57, flowVerified: 'Yes', Hmax: 1.5, re: 10, soil: 'St F-C Sand', testType: 'Pit', facility: 'Bioretention facility', area: 4000, depth: 8, mtestCat: '<5%', pretreat: 'Filter media (no compost)', surface: 'Parking', maint: 1, dia: 0, CFu: 0.8 },
+  ],
+  facs: [
+    { id: 'f1', type: 'horizontal', name: 'Infiltration pond', src: 'manual', Kd: 2, Hmax: 1, A0: 10000, A1: 10000, uscs: 'SM', soil: 'Silty Qva' },
+    { id: 'f2', type: 'drywell', name: 'Drywell DW-1', src: 'manual', Kd: 0.22, Hmax: 6, L: 6, re: 3.3, trans: 1.2, uscs: 'SP-SM', soil: 'St F-C Sand' },
+  ],
+  mound: { gw: 3, P: 40, imp: 0.1, vegInf: 0.5, vegOff: 0.1, cw: 400, cl: 1200, ind: 10, sfr: 80, rural: 10, dist: 201 },
+  ui: { test: 'tp2', an: { tp2: 'a1', b102: 'a2' }, fac: 'f1' },
+});
+// Dates are kept as MM/DD/YYYY text. Accepts 11/4/21, 11-04-2021 or 2021-11-04 and tidies on leaving the field.
+function usDate(v) {
+  v = String(v || '').trim(); let m;
+  if ((m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return `${m[2].padStart(2, '0')}/${m[3].padStart(2, '0')}/${m[1]}`;
+  if ((m = v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2}|\d{4})$/))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; if (+m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1 && +m[2] <= 31) return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${y}`; }
+  return v;
+}
+const KEY = 'infiltration-workbook-v1';
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch (e) { S = sample(); }
+(S.tests || []).forEach(t => t.date = usDate(t.date));
+(S.opts || []).forEach(o => o.facility = E.facName(o.facility));
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+// ---------- Derived ----------
+const testRes = new Map();
+function resultFor(t, an) {
+  const k = t.id + ':' + an.id + ':' + S.mode;
+  return E.analyzeTest(t, an, S.mode);
+}
+function linkedTest(src) {
+  if (!src || src === 'manual') return null;
+  const [tid, aid] = src.split(':');
+  const t = S.tests.find(x => x.id === tid), an = t && t.ans.find(a => a.id === aid);
+  return t && an ? { t, an, r: resultFor(t, an) } : null;
+}
+function optResolved(o) {
+  const L = linkedTest(o.src); const x = { ...o };
+  if (L && L.r.Kb !== undefined) {
+    x.Kb = L.r.Kb; x.testType = L.t.type === 'pit' ? 'Pit' : 'Borehole/Well'; x.soil = L.t.p.soil;
+    if (L.r.lh) x.mtestCat = L.r.lh.d < 0.05 ? '<5%' : L.r.lh.d < 0.1 ? '5-10%' : '>10%';
+  }
+  return { o: x, L, c: E.correction(x, S.mode) };
+}
+function facResolved(f) {
+  const x = { ...f }; let from = null;
+  if (f.src && f.src !== 'manual') { const o = S.opts.find(o => o.id === f.src); if (o) { x.Kd = optResolved(o).c.Kd; from = o.label; } }
+  return { f: x, from, r: f.type === 'horizontal' ? E.horizontal(x) : E.drywell(x) };
+}
+
+// ---------- Field helpers ----------
+const inp = (path, val, opt = {}) => `<input id="${esc(path)}" data-b="${esc(path)}" ${opt.text ? 'type="text"' : 'type="text" inputmode="decimal" data-num autocomplete="off"'} value="${esc(val ?? '')}" ${opt.dis ? 'disabled' : ''} aria-label="${esc(opt.label || path)}">`;
+const selBase = (path, val, list, opt = {}) => `<select id="${esc(path)}" data-b="${esc(path)}" ${opt.dis ? 'disabled' : ''} aria-label="${esc(opt.label || path)}">${list.map(o => { const [v, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(v)}" ${String(v) === String(val) ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select>`;
+const sel = (path, val, list, opt = {}) => {
+  if (!opt.wrap) return selBase(path, val, list, opt);
+  const cur = list.map(o => Array.isArray(o) ? o : [o, o]).find(([v]) => String(v) === String(val)) || [];
+  return `<span class="wsel"><span class="wtx">${esc(cur[1] ?? '')}</span>${selBase(path, val, list, opt)}</span>`;
+};
+const soilList = E.SOILS.map(s => [s[0], `${s[0]} (${s[1]})`]);
+const row = (label, field, unit = '', note = '') => `<label class="f"><span>${label}${note ? `<small>${note}</small>` : ''}</span><span class="fi">${field}<em>${unit}</em></span></label>`;
+const out = (label, val, unit = '', cls = '') => `<div class="o ${cls}"><span>${label}</span><b>${val}<em>${unit}</em></b></div>`;
+const warnBox = ws => ws.length ? `<ul class="warn">${ws.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '';
+
+// ---------- Workbook import ----------
+const defaultP = type => type === 'pit'
+  ? { corr: 0, depth: '', interval: '', len: 5, wid: 3, meter: '', uscs: 'SP-SM', soil: 'F Sand' }
+  : { corr: 0, drill: '', depth: '', interval: '', sandMax: 10, re: 0.33, casing: 2 / 12, stickup: 0, meter: '', trans: 1.2, uscs: 'SP-SM', soil: 'F Sand' };
+let pendingImport = null; // { file, sheets: [{ sheet, name, type, include, n, date, data, ss, start, note }] }
+function loadXLSX() {
+  if (window.XLSX) return Promise.resolve(window.XLSX);
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    sc.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error('no reader'));
+    sc.onerror = () => rej(new Error('Could not load the Excel reader. Check your internet connection and try again.'));
+    document.head.appendChild(sc);
+  });
+}
+const p2 = n => String(n).padStart(2, '0');
+function serialToText(n) { // Excel serial date -> M/D/YYYY H:MM:SS(.s), read as wall-clock time
+  const ms = Math.round((n - 25569) * 864e5), d = new Date(ms);
+  const sec = d.getUTCSeconds() + (ms % 1000) / 1000;
+  return `${d.getUTCMonth() + 1}/${d.getUTCDate()}/${d.getUTCFullYear()} ${d.getUTCHours()}:${p2(d.getUTCMinutes())}:${sec % 1 ? sec.toFixed(1).padStart(4, '0') : p2(sec)}`;
+}
+function sheetToTest(aoa) {
+  // Find a header row (any of the first 5 rows mentioning head); otherwise columns A, B, C.
+  let hr = -1, dc = 0, hc = 1, fc = 2;
+  for (let r = 0; r < Math.min(5, aoa.length); r++) {
+    const row = (aoa[r] || []).map(v => String(v ?? '').toLowerCase());
+    const h = row.findIndex(v => /head/.test(v) && !/correct/.test(v));
+    if (h >= 0) {
+      hr = r; hc = h;
+      const d = row.findIndex(v => /date|time/.test(v) && !/min|elapsed|sec/.test(v)); if (d >= 0) dc = d;
+      const f = row.findIndex(v => /gpm/.test(v)); const f2 = row.findIndex(v => /flow/.test(v) && !/cf|cumul|vol/.test(v));
+      fc = f >= 0 ? f : f2 >= 0 ? f2 : fc;
+      break;
+    }
+  }
+  const lines = []; let first = null;
+  for (let r = hr + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const dt = row[dc], h = row[hc], q = row[fc];
+    const hn = typeof h === 'number' ? h : Number(String(h ?? '').trim());
+    if (h === undefined || h === null || String(h).trim() === '' || isNaN(hn)) { if (first !== null) lines.push(''); continue; }
+    let txt;
+    if (typeof dt === 'number') txt = dt > 20000 ? serialToText(dt) : String(dt);
+    else txt = String(dt ?? '').trim();
+    if (!txt) continue;
+    if (first === null) first = dt;
+    const qn = q === undefined || q === null || String(q).trim() === '' ? '' : Number(q);
+    lines.push(`${txt}\t${hn}\t${qn === '' || isNaN(qn) ? '' : qn}`);
+  }
+  while (lines.length && lines[lines.length - 1] === '') lines.pop();
+  let date = '';
+  if (typeof first === 'number' && first > 20000) { const d = new Date(Math.round((first - 25569) * 864e5)); date = `${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())}/${d.getUTCFullYear()}`; }
+  else if (first !== null) { const ms = E.parseDate(String(first)); if (!isNaN(ms)) { const d = new Date(ms); if (d.getUTCFullYear() > 2000) date = `${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())}/${d.getUTCFullYear()}`; } }
+  const data = lines.join('\n');
+  const rows = E.parseData(data).rows;
+  const flowing = rows.filter(r => (r.flow || 0) > 0);
+  const ss = rows.length ? (flowing.length ? flowing[flowing.length - 1].t : rows[rows.length - 1].t) : 0;
+  const hmax = rows.length ? Math.max(...rows.map(r => r.head)) : 0;
+  return { data, n: rows.length, date, ss, start: rows.length ? rows[0].t : 0, cols: hr >= 0, hmax };
+}
+async function readWorkbook(file) {
+  try {
+    const X = await loadXLSX();
+    const wb = X.read(await file.arrayBuffer(), { type: 'array' });
+    const sheets = wb.SheetNames.map(name => {
+      const aoa = X.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, blankrows: true, defval: null });
+      const t = sheetToTest(aoa);
+      const type = t.hmax < 2 ? 'pit' : 'well';
+      return { sheet: name, name, type, include: t.n > 0, ...t };
+    });
+    if (!sheets.some(s => s.n)) { toast('No sheets with Date/Time, Head and Flow readings were found.'); return; }
+    pendingImport = { file: file.name, sheets };
+    location.hash = 'tests'; render();
+  } catch (er) { toast(er.message || 'That file could not be read.'); }
+}
+function importPanel() {
+  if (!pendingImport) return '';
+  const n = pendingImport.sheets.filter(s => s.include && s.n).length;
+  const rows = pendingImport.sheets.map((s, k) => s.n ? `<tr>
+      <td><input type="checkbox" data-imp="${k}.include" ${s.include ? 'checked' : ''} aria-label="Import ${esc(s.sheet)}"></td>
+      <td>${esc(s.sheet)}</td>
+      <td><input type="text" data-imp="${k}.name" value="${esc(s.name)}" aria-label="Test name"></td>
+      <td><select data-imp="${k}.type" aria-label="Test type"><option value="pit" ${s.type === 'pit' ? 'selected' : ''}>Test pit</option><option value="well" ${s.type === 'well' ? 'selected' : ''}>Test well</option></select></td>
+      <td class="r">${s.n}</td><td class="r">${fmt(s.hmax)}</td><td>${esc(s.date) || '–'}</td><td class="r">${s.ss}</td></tr>`
+    : `<tr class="skip"><td></td><td>${esc(s.sheet)}</td><td colspan="6">No readings found, skipped</td></tr>`).join('');
+  return `<div class="panel imp"><h3>Import tests from ${esc(pendingImport.file)}</h3>
+    <p class="mut">Each sheet becomes one test. Elapsed time is worked out from the Date/Time column, and the test date comes from the first reading. The type is set to Test pit when the maximum head is under 2 ft and Test well otherwise; change it here before importing if needed. The steady-state time starts at the last reading with flow. Check it and the test characteristics after importing.</p>
+    <div class="scroll"><table><tr><th></th><th>Sheet</th><th>Test name</th><th>Type</th><th class="r">Readings</th><th class="r">Max head (ft)</th><th>Test date</th><th class="r">Steady state (min)</th></tr>${rows}</table></div>
+    <div class="btns"><button data-act="do-import" ${n ? '' : 'disabled'}>Import ${n} test${n === 1 ? '' : 's'}</button><button class="ghost" data-act="cancel-import">Cancel</button></div></div>`;
+}
+
+// ---------- Views ----------
+const VIEWS = { tests: 'Field tests (Kb)', sorption: 'Selecting the soil type', uscs: 'Determining the USCS class', kd: 'Design Kd', capacity: 'Facility capacity', mounding: 'Mounding screening', reference: 'Lookup Tables' };
+function view() { const h = location.hash.slice(1); return VIEWS[h] ? h : 'tests'; }
+
+function renderTests() {
+  let t = S.tests.find(x => x.id === S.ui.test) || S.tests[0];
+  const list = S.tests.map(x => {
+    const an = x.ans.find(a => a.id === S.ui.an[x.id]) || x.ans[0];
+    const r = an ? resultFor(x, an) : {};
+    return `<button class="ti ${t && x.id === t.id ? 'on' : ''}" data-act="pick-test" data-id="${esc(x.id)}"><span>${esc(x.name || 'Untitled')}<small>${x.type === 'pit' ? 'Test pit' : 'Test well'}${x.date ? ' · ' + esc(x.date) : ''}</small></span><b>${r.Kb !== undefined ? fmt(r.Kb) : '–'}<em> ft/d</em></b></button>`;
+  }).join('');
+  const side = `<aside class="side"><h2>Tests</h2>${list || '<p class="mut">No tests yet.</p>'}<div class="btns"><button data-act="add-test" data-type="pit">Add pit test</button><button data-act="add-test" data-type="well">Add well test</button><label class="file">Import workbook (.xlsx)<input type="file" accept=".xlsx,.xlsm,.xls,.csv" data-act="import-wb"></label></div><p class="mut">One test per sheet, with columns Date/Time, Head (ft) and Flow (gpm).</p></aside>`;
+  if (!t) return `${importPanel()}<div class="split">${side}<section></section></div>`;
+  t.chart = t.chart || {};
+  const i = S.tests.indexOf(t), P = `tests.${i}.p.`;
+  const an = t.ans.find(a => a.id === S.ui.an[t.id]) || t.ans[0];
+  const parsed = E.parseData(t.data);
+  const params = t.type === 'pit' ? [
+    row('Pit length', inp(P + 'len', t.p.len), 'ft'), row('Pit width', inp(P + 'wid', t.p.wid), 'ft'),
+    row('Depth of test pit', inp(P + 'depth', t.p.depth), 'ft', 'for info only'), row('Tested interval', inp(P + 'interval', t.p.interval, { text: true }), 'ft bgs', 'for info only'),
+  ] : [
+    row('Drilling method', inp(P + 'drill', t.p.drill, { text: true })), row('Depth of well', inp(P + 'depth', t.p.depth), 'ft'),
+    row('Tested interval', inp(P + 'interval', t.p.interval, { text: true }), 'ft bgs'), row('Max. length of sandpack', inp(P + 'sandMax', t.p.sandMax), 'ft'),
+    row('Borehole radius, r<sub>e</sub>', inp(P + 're', t.p.re), 'ft'), row('Casing radius', inp(P + 'casing', t.p.casing), 'ft'),
+    row('Casing stickup', inp(P + 'stickup', t.p.stickup), 'ft'), row('Cased/uncased transition', inp(P + 'trans', t.p.trans), 'H/L', 'Guide uses 1.2'),
+  ];
+  params.push(row('Transducer correction', inp(P + 'corr', t.p.corr), 'ft'), row('Meter totalizer flow', inp(P + 'meter', t.p.meter), 'gal'),
+    row('USCS class', sel(P + 'uscs', t.p.uscs, E.USCS), '', 'sets Z<sub>1</sub>–Z<sub>3</sub>'), row('Soil type', sel(P + 'soil', t.p.soil, soilList), '', 'sets α*'));
+  const anCols = t.ans.map((a, j) => {
+    const r = resultFor(t, a), A = `tests.${i}.ans.${j}.`;
+    const body = r.err ? `<p class="err">${esc(r.err)}</p>` : `
+      ${out('Head, H', fmt(r.H), 'ft')}
+      ${out('Steady flow, Q', in1(r.Qgpm) + ' gpm', ` = ${fmt(r.Q)} ft³/d`)}
+      ${t.type === 'pit' ? out('Equivalent radius, r<sub>e</sub>', fmt(r.re), 'ft') : out('Sandpack length, L', fmt(r.L), 'ft') + out('Analysis method', r.method)}
+      ${out(r.method === 'Uncased' ? 'H/r<sub>e</sub>' : 'L/r<sub>e</sub>', fmt(r.ratio))}
+      ${out('Z<sub>1</sub>, Z<sub>2</sub>, Z<sub>3</sub>', r.z.join(', '))}
+      ${out(r.method === 'Uncased' ? 'Shape factor C<sub>u</sub>' : 'Shape factor C<sub>c</sub>', fmt(r.C))}
+      ${out('Soil sorption number, α*', fmt(r.a), '1/ft')}
+      ${out('Head change, last hour', pct(r.lh?.dh))}
+      ${out('Flow change, last hour', pct(r.lh?.dq))}
+      ${out('M<sub>test</sub>', fmt(r.Mtest), '', 'sm')}${out('M<sub>soil</sub>', fmt(r.Msoil), '', 'sm')}
+      ${out('Bulk hydraulic conductivity, K<sub>b</sub>', fmt(r.Kb), 'ft/day', 'big')}
+      ${warnBox(r.warn)}`;
+    return `<div class="an ${a.id === an.id ? 'on' : ''}" data-act="pick-an" data-id="${esc(a.id)}">
+      <div class="anh">${inp(A + 'label', a.label, { text: true, label: 'Analysis name' })}${t.ans.length > 1 ? `<button class="x" data-act="del-an" data-id="${esc(a.id)}" aria-label="Remove analysis">×</button>` : ''}</div>
+      <div class="times">${row('Steady-state time', inp(A + 'ss', a.ss), 'min')}${row('Test window start', inp(A + 'start', a.start), 'min')}${row('Test window end', inp(A + 'end', a.end), 'min', 'blank = end of data')}${r.err ? '' : out('Volume in test window', fmt(r.vol), 'gal')}</div>
+      ${body}</div>`;
+  }).join('');
+  return `${importPanel()}<div class="split">${side}<section class="main">
+    <div class="th">
+      <div class="tn">${inp(`tests.${i}.name`, t.name, { text: true, label: 'Test name' })}<label class="dt"><span>Date of test</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="MM/DD/YYYY" id="tests.${i}.date" data-b="tests.${i}.date" data-lazy data-date value="${esc(t.date)}" aria-label="Date of test (MM/DD/YYYY)"></label></div>
+      ${(() => { const r = an ? resultFor(t, an) : {}; return r.Kb !== undefined ? `<div class="kbh"><span>K<sub>b</sub>, ${esc(an.label)}</span><b>${fmt(r.Kb)}</b><span>ft/day</span></div>` : ''; })()}
+      <button class="ghost" data-act="del-test">Delete test</button>
+    </div>
+    <div class="fig chart" id="tchart" title="Click the chart to set the steady-state time"></div>
+    <p class="cap"><span class="k hd"></span>Corrected head (ft), left scale <span class="k flk"></span>Flow (gpm), right scale <span class="k ss"></span>Last hour before steady state. Click the chart to set the steady-state time for <b>${esc(an?.label || '')}</b>.</p>
+    <div class="scl"><span class="sh">Head axis (ft)</span>${inp(`tests.${i}.chart.hmin`, t.chart.hmin, { label: 'Head axis minimum' })}<span>to</span>${inp(`tests.${i}.chart.hmax`, t.chart.hmax, { label: 'Head axis maximum' })}
+      <span class="sh fq">Flow axis (gpm)</span>${inp(`tests.${i}.chart.fmin`, t.chart.fmin, { label: 'Flow axis minimum' })}<span>to</span>${inp(`tests.${i}.chart.fmax`, t.chart.fmax, { label: 'Flow axis maximum' })}
+      <button class="ghost s" data-act="auto-scale">Auto scale</button><span class="mut">Leave a box blank for automatic.</span></div>
+    <div class="cols">
+      <div class="panel"><h3>Test characteristics</h3>${params.join('')}</div>
+      <div class="panel wide"><h3>Analyses <button class="ghost s" data-act="add-an">Add analysis</button></h3><div class="ans">${anCols}</div></div>
+    </div>
+    <details class="panel" ${parsed.rows.length ? '' : 'open'}><summary>Transducer and flow data · ${parsed.rows.length} readings${parsed.skipped ? `, ${parsed.skipped} lines skipped` : ''}</summary>
+      <p class="mut">Paste from Excel or the logger: Date/Time, Head (ft), then Flow (gpm). A Time (min) column between them is ignored. Leave flow blank after the water is shut off. Elapsed minutes work in place of dates.</p>
+      <textarea id="tests.${i}.data" data-b="tests.${i}.data" data-lazy rows="8" spellcheck="false">${esc(t.data)}</textarea>
+      <div class="btns"><label class="file">Load CSV or text file<input type="file" accept=".csv,.txt,.tsv" data-act="load-data"></label><button class="ghost" data-act="copy-calc">Copy calculated table</button></div>
+    </details>
+    <div class="panel"><h3>Notes</h3><textarea id="tests.${i}.notes" data-b="tests.${i}.notes" data-lazy rows="3">${esc(t.notes || '')}</textarea></div>
+  </section></div>`;
+}
+
+function renderKd() {
+  const R = S.opts.map(optResolved);
+  const srcList = [['manual', 'Enter Kb by hand']].concat(S.tests.flatMap(t => t.ans.map(a => [t.id + ':' + a.id, `${t.name}: ${a.label}`])));
+  const facList = E.FACILITIES.map(f => f[0]);
+  const rows = [
+    ['Kb source', (o, k) => sel(k + 'src', o.src, srcList)],
+    ['Bulk hydraulic conductivity, K<sub>b</sub> (ft/day)', (o, k, x) => x.L ? `<b class="lk">${fmt(x.o.Kb)}</b>` : inp(k + 'Kb', o.Kb)],
+    ['Flow verified manually?', (o, k) => sel(k + 'flowVerified', o.flowVerified, ['Yes', 'No'])],
+    ['Flow correction, CF<sub>f</sub>', (o, k, x) => `<b>${fmt(x.c.CFf)}</b>`, 1],
+    ['Max. ponding depth of test, H<sub>max</sub> (ft)', (o, k) => inp(k + 'Hmax', o.Hmax)],
+    ['Effective radius of test, r<sub>e</sub> (ft)', (o, k) => inp(k + 're', o.re)],
+    ['H/r<sub>e</sub> of test', (o, k, x) => fmt(x.c.hre)],
+    ['Soil type', (o, k, x) => x.L ? esc(x.o.soil) : sel(k + 'soil', o.soil, E.SOILS.map(s => s[0]))],
+    ['Recharge correction, CF<sub>r</sub>', (o, k, x) => `<b>${fmt(x.c.CFr)}</b>`, 1],
+    ['Type of infiltration test', (o, k, x) => x.L ? esc(x.o.testType) : sel(k + 'testType', o.testType, ['Pit', 'Borehole/Well'])],
+    ['Type of infiltration facility', (o, k) => sel(k + 'facility', o.facility, facList)],
+    ['Test well correction, CF<sub>w</sub>', (o, k, x) => `<b>${fmt(x.c.CFw)}</b>`, 1],
+    ['Contributing impervious area for facility (ft²)', (o, k) => inp(k + 'area', o.area)],
+    ['Depth to perching layer or groundwater below bottom of facility (ft)', (o, k) => inp(k + 'depth', o.depth)],
+    ['Head rise + flow decline, last hour', (o, k, x) => x.L && x.L.r.lh ? `${esc(x.o.mtestCat)} <small>(${pct(x.L.r.lh.d)})</small>` : sel(k + 'mtestCat', o.mtestCat, E.MTEST_CATS.map(m => m[0]))],
+    ['M<sub>test</sub> · M<sub>soil</sub> · M<sub>size</sub> · M<sub>depth</sub>', (o, k, x) => [x.c.Mtest, x.c.Msoil, x.c.Msize ?? 'MA', x.c.Mdepth].map(v => fmt(v)).join(' · ')],
+    ['Mounding correction, CF<sub>m</sub>', (o, k, x) => `<b>${x.c.CFm === null ? 'Mounding assessment' : fmt(x.c.CFm)}</b>`, 1],
+    ['Type of pre-treatment', (o, k) => sel(k + 'pretreat', o.pretreat, E.PRETREAT.map(p => p[0]))],
+    ['Predominant surface draining to facility', (o, k) => sel(k + 'surface', o.surface, E.SURFACES.map(p => p[0]))],
+    ['Maintenance interval (yr)', (o, k) => inp(k + 'maint', o.maint)],
+    ['Drywell diameter (ft)', (o, k) => o.facility === 'Drywell' ? inp(k + 'dia', o.dia) : '<span class="mut">Not applicable</span>'],
+    ['CLOG<sub>load</sub> · CLOG<sub>pre</sub> · CLOG<sub>maint</sub> · CLOG<sub>dia</sub>', (o, k, x) => [x.c.load, x.c.pre, x.c.maint, x.c.dia].map(v => fmt(v)).join(' · ')],
+    ['Clogging correction, CF<sub>c</sub>', (o, k, x) => `<b>${fmt(x.c.CFc)}</b>`, 1],
+    ['Uncertainty correction, CF<sub>u</sub>', (o, k) => inp(k + 'CFu', o.CFu), 1],
+  ];
+  const head = `<tr><th>Parameter</th>${S.opts.map((o, j) => `<th>${inp(`opts.${j}.label`, o.label, { text: true, label: 'Option name' })}${S.opts.length > 1 ? `<button class="x" data-act="del-opt" data-id="${esc(o.id)}" aria-label="Remove option">×</button>` : ''}</th>`).join('')}</tr>`;
+  const body = rows.map(([l, f, cf]) => `<tr class="${cf ? 'cf' : ''}"><td>${l}</td>${S.opts.map((o, j) => `<td>${f(o, `opts.${j}.`, R[j])}</td>`).join('')}</tr>`).join('');
+  const kd = `<tr class="kd"><td>Design hydraulic conductivity, K<sub>d</sub> (ft/day)</td>${R.map(x => `<td>${fmt(x.c.Kd)}</td>`).join('')}</tr>`;
+  const kdin = `<tr class="kd kdi"><td>Design hydraulic conductivity, K<sub>d</sub> (in/hr)</td>${R.map(x => `<td>${in2(x.c.Kd * 12 / 24)}</td>`).join('')}</tr>`;
+  const max = Math.max(...R.map(x => +x.o.Kb || 0), 1e-9);
+  const bars = R.map(x => {
+    const steps = [['K<sub>b</sub>', +x.o.Kb]];
+    let v = +x.o.Kb;
+    const f = [['CF<sub>f</sub>', x.c.CFf], ['CF<sub>r</sub>', x.c.CFr], ['CF<sub>u</sub>', x.c.CFu], ['CF<sub>w</sub>', x.c.CFw], ['CF<sub>m</sub>', x.c.CFm ?? 1], ['CF<sub>c</sub>', x.c.CFc]];
+    f.forEach(([n, m]) => { v *= m; if (m !== 1) steps.push([`× ${n} ${fmt(m)}`, v]); });
+    return `<div class="wf"><h4>${esc(x.o.label)}</h4>${steps.map(([n, val], k) => `<div class="br ${k === steps.length - 1 ? 'end' : ''}"><span>${n}</span><i style="width:${Math.max(0.5, 100 * val / max)}%"></i><b>${fmt(val)}</b></div>`).join('')}${warnBox(x.c.warn)}</div>`;
+  }).join('');
+  return `<section class="main solo"><div class="th"><div><h2>Correction factors and K<sub>d</sub></h2><p class="mut">K<sub>d</sub> = K<sub>b</sub> × CF<sub>f</sub> × CF<sub>r</sub> × CF<sub>u</sub> × CF<sub>w</sub> × CF<sub>m</sub> × CF<sub>c</sub> (Guide Eq. 6). Link an option to a field test to carry its K<sub>b</sub>, soil, test type and M<sub>test</sub> across.</p></div><button data-act="add-opt">Add option</button></div>
+    <div class="wfs">${bars}</div>
+    <div class="scroll"><table class="cft">${head}${body}${kd}${kdin}</table></div></section>`;
+}
+
+function renderCapacity() {
+  const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0];
+  const list = S.facs.map(x => { const R = facResolved(x); return `<button class="ti ${f && x.id === f.id ? 'on' : ''}" data-act="pick-fac" data-id="${esc(x.id)}"><span>${esc(x.name || 'Untitled')}<small>${x.type === 'horizontal' ? 'Horizontal facility' : 'Drywell / deep facility'}</small></span><b>${x.type === 'horizontal' ? in2(R.r.design.I) + '<em> in/hr</em>' : in1(R.r.maxQ * 448.8) + '<em> gpm</em>'}</b></button>`; }).join('');
+  const side = `<aside class="side"><h2>Facilities</h2>${list}<div class="btns"><button data-act="add-fac" data-type="horizontal">Add horizontal</button><button data-act="add-fac" data-type="drywell">Add drywell</button></div></aside>`;
+  if (!f) return `<div class="split">${side}<section></section></div>`;
+  f.chart = f.chart || {};
+  const i = S.facs.indexOf(f), K = `facs.${i}.`, R = facResolved(f), r = R.r;
+  const srcList = [['manual', 'Enter Kd by hand']].concat(S.opts.map(o => [o.id, 'From Design Kd: ' + o.label]));
+  const hz = f.type === 'horizontal';
+  const fields = [
+    row('K<sub>d</sub> source', sel(K + 'src', f.src, srcList, { wrap: true, label: 'Kd source' })).replace('class="f"', 'class="f wide"'),
+    row('Design K<sub>d</sub>', R.from ? `<b class="lk">${fmt(R.f.Kd)}</b>` : inp(K + 'Kd', f.Kd), 'ft/day'),
+    row('Design K<sub>d</sub>', `<b>${in2(+R.f.Kd * 12 / 24)}</b>`, 'in/hr'),
+    row('Max. design ponding, H<sub>max</sub>', inp(K + 'Hmax', f.Hmax), 'ft'),
+    ...(hz ? [row('Pond area when H = 0', inp(K + 'A0', f.A0), 'ft²'), row('Pond area when H = H<sub>max</sub>', inp(K + 'A1', f.A1), 'ft²')]
+      : [row('Sandpack length, L', inp(K + 'L', f.L), 'ft'), row('Facility equivalent radius, r<sub>e</sub>', inp(K + 're', f.re), 'ft'), row('Cased/uncased transition', inp(K + 'trans', f.trans), 'H/L')]),
+    row('Tested interval USCS class', sel(K + 'uscs', f.uscs, E.USCS)),
+    row('Tested interval soil type', sel(K + 'soil', f.soil, soilList)),
+  ].join('');
+  const head = hz
+    ? `<tr><th>Ponding depth (ft)</th><th>Area (ft²)</th><th>r<sub>e</sub> (ft)</th><th>H/r<sub>e</sub></th><th>C<sub>u</sub></th><th>Q (cfs)</th><th>Q (gpm)</th><th>Infiltration rate (in/hr)</th></tr>`
+    : `<tr><th>Ponding depth (ft)</th><th>Method</th><th>H/r or L/r</th><th>C</th><th>Q (cfs)</th><th>Q (gpm)</th></tr>`;
+  const rr = (x, d) => hz ? `<tr class="${d ? 'dz' : ''}"><td>${fmt(x.H)}${d ? ' <small>design</small>' : ''}</td><td>${fmt(x.A)}</td><td>${fmt(x.re)}</td><td>${fmt(x.ratio)}</td><td>${fmt(x.C)}</td><td>${fmt(x.Q, 4)}</td><td>${in1(x.gpm)}</td><td>${fmt(x.I)}</td></tr>`
+    : `<tr><td>${fmt(x.H)}</td><td>${x.method}</td><td>${fmt(x.ratio)}</td><td>${fmt(x.C)}</td><td>${fmt(x.Q, 4)}</td><td>${in1(x.gpm)}</td></tr>`;
+  const tbody = (hz ? rr(r.design, 1) : '') + r.rows.map(x => rr(x)).join('');
+  const last = r.rows[r.rows.length - 1];
+  const kpis = hz ? `${out('Design infiltration rate, I', in2(r.design.I), 'in/hr')}${out('Q at 0.5 H<sub>max</sub>', fmt(r.design.Q, 4) + ' cfs', ` · ${in1(r.design.gpm)} gpm`)}${out('Max. capacity at H<sub>max</sub>', fmt(r.maxQ, 4) + ' cfs', ` · ${in1(r.maxQ * 448.8)} gpm`)}`
+    : `${out('Max. capacity at H<sub>max</sub>', in1(r.maxQ * 448.8), 'gpm')}${out('In cfs', fmt(r.maxQ, 4), 'cfs')}${out('Method at H<sub>max</sub>', last.method)}`;
+  return `<div class="split">${side}<section class="main">
+    <div class="th"><div class="tn">${inp(K + 'name', f.name, { text: true, label: 'Facility name' })}</div><button class="ghost" data-act="del-fac">Delete facility</button></div>
+    <div class="cols"><div class="panel">${fields}${hz && r.deep ? '<ul class="warn"><li>r<sub>e</sub> is smaller than H<sub>max</sub>, so this is a deep facility. The Guide (6.2) recommends an H-dependent rating table in place of a single rate.</li></ul>' : ''}</div>
+    <div class="panel wide"><div class="kp kpb">${kpis}</div><div class="fig rc" id="rchart"></div><p class="cap">${hz ? '<span class="k hd"></span>Q (gpm), left scale <span class="k flk"></span>Infiltration rate (in/hr), right scale. The marked point is the design depth, 0.5 H<sub>max</sub>.' : 'Infiltration capacity Q (gpm) against ponding depth. Shading shows where the cased (CSSBP) equation applies.'}</p>
+      <div class="scl"><span class="sg"><span class="sh">Q axis (gpm)</span>${inp(K + 'chart.qmin', f.chart.qmin, { label: 'Q axis minimum' })}<span>to</span>${inp(K + 'chart.qmax', f.chart.qmax, { label: 'Q axis maximum' })}</span>
+      ${hz ? `<span class="sg"><span class="sh fq">Infiltration rate axis (in/hr)</span>${inp(K + 'chart.imin', f.chart.imin, { label: 'Infiltration rate axis minimum' })}<span>to</span>${inp(K + 'chart.imax', f.chart.imax, { label: 'Infiltration rate axis maximum' })}</span>` : ''}
+      <button class="ghost s" data-act="auto-scale-fac">Auto scale</button><span class="mut">Leave a box blank for automatic.</span></div></div></div>
+    <div class="panel"><h3>Rating table <span class="btns"><button class="ghost s" data-act="copy-rating">Copy for WWHM / MGS Flood</button><button class="ghost s" data-act="csv-rating">Download CSV</button></span></h3><div class="scroll"><table class="num">${head}${tbody}</table></div></div>
+  </section></div>`;
+}
+
+function renderMounding() {
+  const m = S.mound, r = E.mounding(m), K = 'mound.';
+  const verdict = (q, a, why) => `<div class="vd ${a === 'Yes' ? 'yes' : 'no'}"><span>${q}</span><b>${a}</b><small>${why}</small></div>`;
+  return `<section class="main solo"><div class="th"><div><h2>Groundwater mounding screening</h2><p class="mut">A screening assessment is required when more than 10,000 ft² (0.23 acre) of impervious surface drains to the facility, or to several facilities within 200 ft of each other (Guide 7.1).</p></div></div>
+  <div class="cols"><div class="panel">
+    ${row('Depth to seasonal high groundwater', inp(K + 'gw', m.gw), 'ft')}
+    ${row('Annual precipitation, P', inp(K + 'P', m.P), 'in/yr')}
+    ${row('Impervious area changed from off-site discharge to infiltration, IMP<sub>inf</sub>', inp(K + 'imp', m.imp), 'acre')}
+    ${row('Vegetated area converted to impervious with infiltration, VEG<sub>inf</sub>', inp(K + 'vegInf', m.vegInf), 'acre')}
+    ${row('Vegetated area converted to impervious with off-site discharge, VEG<sub>off</sub>', inp(K + 'vegOff', m.vegOff), 'acre')}
+    ${row('Catchment width of site', inp(K + 'cw', m.cw), 'ft')}
+    ${row('Catchment length up and downstream', inp(K + 'cl', m.cl), 'ft')}
+    ${row('Industrial / commercial land use', inp(K + 'ind', m.ind), '%')}
+    ${row('Single-family residential land use', inp(K + 'sfr', m.sfr), '%')}
+    ${row('Rural / undeveloped land use', inp(K + 'rural', m.rural), '%')}
+    ${row('Distance to location of potential impact', inp(K + 'dist', m.dist), 'ft')}
+    ${Math.abs(r.landSum - 100) > 0.01 ? `<ul class="warn"><li>Land use adds up to ${fmt(r.landSum)}%, not 100%.</li></ul>` : ''}
+  </div><div class="panel wide">
+    ${verdict('Could mounding limit infiltration capacity?', r.capacity, `${fmt(r.tot)} acre of impervious surface drains to infiltration with ${fmt(+m.gw)} ft to groundwater.`)}
+    ${verdict('Is the potential impact close enough to be a concern?', r.close, `${fmt(+m.dist)} ft away, for ${fmt(r.tot)} acre of impervious surface.`)}
+    ${verdict('Is a mounding analysis required to address potential impacts?', r.impacts, `Recharge increases by ${pct(r.delta)} (above 5% triggers analysis)${r.close === 'Yes' ? ' and the impact location is close' : ''}.`)}
+    <div class="kp">${out('Precipitation', fmt(r.Pft), 'ft/yr')}${out('Added recharge, FLUX<sub>p</sub>', fmt(r.FLUXp), 'acre-ft/yr')}${out('Catchment area', fmt(r.catchA), 'acre')}${out('PER%', pct(r.PER))}${out('Background recharge, FLUX<sub>bg</sub>', fmt(r.FLUXbg), 'acre-ft/yr')}${out('Increase, FLUX<sub>Δ</sub>', pct(r.delta))}</div>
+  </div></div></section>`;
+}
+
+// ---------- Soil sorption number (Guide Section 4.1, Tables 1 and 2) ----------
+const REP_SOILS = [
+  // key (app soil type), group, D60 mm, D10 mm, silt %, USCS
+  ['Qvt', 'glacial', 0.5, 0.02, 20, 'SM'],
+  ['Silty Qva', 'glacial', 0.25, 0.04, 17, 'SM'],
+  ['F Qva', 'glacial', 0.3, 0.1, 8, 'SM-SP'],
+  ['F-M Qva', 'glacial', 0.5, 0.13, 5, 'SP'],
+  ['F-C Qva', 'glacial', 5, 0.25, 3, 'SW'],
+  ['St F Sand', 'normal', 0.15, 0.04, 25, 'SM'],
+  ['St F-C Sand', 'normal', 1.4, 0.02, 15, 'SM'],
+  ['F Sand', 'normal', 0.28, 0.079, 9, 'SM-SP'],
+  ['M Sand', 'normal', 1.0, 0.18, 5, 'SP'],
+  ['Sd Gravel', 'normal', 8.0, 0.4, 3, 'GW'],
+].map(([k, g, d60, d10, silt, uscs]) => { const so = E.SOILS.find(x => x[0] === k); return { k, g, d60, d10, silt, uscs, name: so[1], am: so[2], aft: E.alphaFt(k) }; });
+function sorptionMatch(q) {
+  const d60 = +q.d60, d10 = +q.d10, silt = +q.silt;
+  if (!(d60 > 0 && d10 > 0) || isNaN(silt) || q.silt === '') return null;
+  const pool = REP_SOILS.filter(r => q.group === 'either' || r.g === q.group);
+  const ranked = pool.map(r => ({ r, d: Math.hypot(Math.log10(d60 / r.d60), Math.log10(d10 / r.d10), (silt - r.silt) / 10) })).sort((a, b) => a.d - b.d);
+  const [a, b] = ranked;
+  // Guide 4.1: if the soil falls between representative types, pick the finer one (lowest alpha*)
+  const between = b && b.d <= a.d * 1.25;
+  const pick = between && b.r.aft < a.r.aft ? b.r : a.r;
+  return { ranked, between, pick, cu: d60 / d10 };
+}
+function renderSorption() {
+  const q = { ...sorpQ(), mix: S.sorp.mix || (S.sorp.mix = []) }, m = sorptionMatch(q), K = 'sorp.';
+  const tbl = (g, title, note) => `<div class="panel"><h3>${title}</h3><div class="scroll"><table class="num"><tr><th>Soil type</th><th>D<sub>60</sub> (mm)</th><th>D<sub>10</sub> (mm)</th><th>D<sub>60</sub>/D<sub>10</sub></th><th>Silt (wt. %)</th><th>USCS</th><th>α* (1/ft)</th><th>α* (1/m)</th></tr>
+    ${REP_SOILS.filter(r => r.g === g).map(r => `<tr class="${m && m.pick.k === r.k ? 'dz' : ''}"><td>${esc(r.name)} <small>(${esc(r.k)})</small></td><td>${r.d60}</td><td>${r.d10}</td><td>${fmt(r.d60 / r.d10, 2)}</td><td>${r.silt}</td><td>${r.uscs}</td><td><b>${fmt(r.aft, 3)}</b></td><td>${r.am}</td></tr>`).join('')}</table></div><p class="mut">${note}</p></div>`;
+  const mixList = REP_SOILS.map(r => `<label class="ck"><input type="checkbox" data-mix="${esc(r.k)}" ${q.mix.includes(r.k) ? 'checked' : ''}>${esc(r.name)} <small>${fmt(r.aft, 3)}</small></label>`).join('');
+  const mixPick = q.mix.length ? REP_SOILS.filter(r => q.mix.includes(r.k)).sort((a, b) => a.aft - b.aft)[0] : null;
+  const testOpts = S.tests.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('');
+  const result = m ? `
+      <div class="o sug"><span>Suggested soil type</span><b>${esc(m.pick.name.charAt(0).toLowerCase() + m.pick.name.slice(1))}</b></div>
+      ${out('Soil sorption number, α*', fmt(m.pick.aft, 3), '1/ft')}${out('Metric units', String(m.pick.am), '1/m')}
+      ${out('Your D<sub>60</sub>/D<sub>10</sub>', fmt(m.cu, 2))}
+      <p class="cap">${m.between ? `Your soil falls between <b>${esc(m.ranked[0].r.name)}</b> and <b>${esc(m.ranked[1].r.name)}</b>, so the finer soil (lower α*) is suggested, as Section 4.1 recommends.` : `Closest match to your grain size and silt content. The next closest is ${esc(m.ranked[1]?.r.name || '–')}.`}</p>
+      <ol class="rk">${m.ranked.slice(0, 3).map(x => `<li>${esc(x.r.name)}: α* ${fmt(x.r.aft, 3)} 1/ft <small>(difference score ${fmt(x.d, 2)})</small></li>`).join('')}</ol>
+      ${S.tests.length ? `<div class="btns"><select id="sorp-test" aria-label="Test to apply to">${testOpts}</select><button data-act="apply-sorp">Use for this test</button></div>` : ''}`
+    : '<p class="mut">Enter D<sub>60</sub>, D<sub>10</sub> and the percent passing the No. 200 sieve on <a href="#uscs">Determining the USCS Class</a> to see the closest representative soil.</p>';
+  return `<section class="main solo"><div class="th"><div><h2>Selecting the soil type</h2>
+    <p class="mut">The soil type sets the soil sorption number, α*, used in every K<sub>b</sub> and capacity calculation. Based on Section 4.1 of the Infiltration Guide.</p></div></div>
+    <div class="cols">
+    <div class="panel"><h3>What α* represents</h3>
+      <p>α* represents the capillarity, or suction capacity, of the soil. You can picture it as the inverse of the height of the wetting front above the water table. Capillarity depends on pore size: smaller pores pull harder.</p>
+      <ul><li><b>Fine-grained soils</b> have stronger capillarity and a lower α*.</li><li><b>Coarse-grained soils</b> have weaker capillarity and a higher α*.</li>
+      <li><b>Well-graded (poorly sorted) soils</b>, with a wide range of grain sizes, have stronger capillarity than <b>poorly graded (well sorted)</b> soils. The small grains fill the spaces between the large ones and make the pores smaller. A high D<sub>60</sub>/D<sub>10</sub> ratio is a sign of a well-graded soil.</li></ul>
+      <h3>How to select α*</h3>
+      <ol><li><b>Characterize the tested interval.</b> Use grain-size analyses (D<sub>60</sub>, D<sub>10</sub>, silt content and USCS class) together with an estimate of the degree of compaction: glacially consolidated or normally consolidated.</li>
+      <li><b>Pick the representative soil that fits best.</b> Choose from the ten representative soils in the two tables below (Kindred 2022, Volume I). Base the choice on the soil characteristics and USCS class that best represent the tested interval.</li>
+      <li><b>If the interval has several soil types,</b> use the dominant one.</li>
+      <li><b>If no soil is dominant,</b> or the soil falls between two or more representative types, choose the finer-grained one, with the lowest α*.</li></ol>
+      <p class="mut">A lower α* gives a more conservative (lower) estimate of K<sub>b</sub> (Guide Eq. 1).</p>
+    </div>
+    <div class="panel wide"><h3>Find the closest representative soil</h3>
+      <p class="mut">(Values for D<sub>60</sub>, D<sub>10</sub> and silt content are copied from <a href="#uscs">"Determining the USCS Class"</a>.)</p>
+      ${row('Degree of consolidation', sel(K + 'group', q.group, [['glacial', 'Glacially consolidated (Qvt, Qva)'], ['normal', 'Normally consolidated'], ['either', 'Not sure: compare all ten']]))}
+      ${out('D<sub>60</sub>', q.d60 === '' ? '–' : esc(q.d60), 'mm')}${out('D<sub>10</sub>', q.d10 === '' ? '–' : esc(q.d10), 'mm')}${out('Silt content <small>(passing No. 200)</small>', q.silt === '' ? '–' : esc(q.silt), 'wt. %')}
+      ${result}
+      <h3 class="mt">Mixed interval with no dominant soil</h3>
+      <p class="mut">Tick the representative soils present. The finest (lowest α*) is the one to use.</p>
+      <div class="mix">${mixList}</div>
+      ${mixPick ? `<p>Use <b>${esc(mixPick.name)}</b>, α* = <b>${fmt(mixPick.aft, 3)} 1/ft</b>.</p>` : ''}
+      <p class="mut">The closest-match score compares log D<sub>60</sub>, log D<sub>10</sub> and silt content with each representative soil. It's a starting point. The Guide leaves the final choice to professional judgement.</p>
+    </div></div>
+    ${tbl('glacial', 'Glacially consolidated soils used for calibration', 'Qvt is glacial till and Qva is advance outwash. D<sub>60</sub> and D<sub>10</sub> are the grain diameters at 60% and 10% passing on the grain-size curve.')}
+    ${tbl('normal', 'Normally consolidated soils used for calibration', 'α* in 1/ft is the 1/m value × 0.305, as used throughout the workbook, so it can differ slightly from the rounded values printed in the Guide.')}
+  </section>`;
+}
+
+// ---------- USCS classification (ASTM D2487 criteria) ----------
+const USCS_NAMES = { GW: 'Well-graded gravel', GP: 'Poorly graded gravel', GM: 'Silty gravel', GC: 'Clayey gravel', 'GC-GM': 'Silty, clayey gravel',
+  'GW-GM': 'Well-graded gravel with silt', 'GW-GC': 'Well-graded gravel with clay', 'GP-GM': 'Poorly graded gravel with silt', 'GP-GC': 'Poorly graded gravel with clay',
+  SW: 'Well-graded sand', SP: 'Poorly graded sand', SM: 'Silty sand', SC: 'Clayey sand', 'SC-SM': 'Silty, clayey sand',
+  'SW-SM': 'Well-graded sand with silt', 'SW-SC': 'Well-graded sand with clay', 'SP-SM': 'Poorly graded sand with silt', 'SP-SC': 'Poorly graded sand with clay',
+  ML: 'Silt', CL: 'Lean clay', 'CL-ML': 'Silty clay', OL: 'Organic silt or clay (low LL)', MH: 'Elastic silt', CH: 'Fat clay', OH: 'Organic silt or clay (high LL)', Pt: 'Peat' };
+function fineType(LL, PI, organic) {
+  const aLine = 0.73 * (LL - 20);
+  if (organic) return LL < 50 ? 'OL' : 'OH';
+  if (LL < 50) { if (PI > 7 && PI >= aLine) return 'CL'; if (PI >= 4 && PI >= aLine) return 'CL-ML'; return 'ML'; }
+  return PI >= aLine ? 'CH' : 'MH';
+}
+function classifyUSCS(q) {
+  const steps = [], n = v => v === '' || v === null || v === undefined ? NaN : +v;
+  const yes = v => v === true || v === 'yes';
+  if (yes(q.peat)) return { sym: 'Pt', steps: ['Highly organic soil (peat): Pt.'] };
+  const fines = n(q.fines), p4 = n(q.p4);
+  if (isNaN(fines)) return null;
+  if (fines >= 50) {
+    const LL = n(q.ll), PI = n(q.pi);
+    steps.push(`${fmt(fines)}% passes the No. 200 sieve, which is 50% or more, so it is a <b>fine-grained</b> soil.`);
+    if (isNaN(LL) || isNaN(PI)) return { sym: null, steps: steps.concat('Enter the liquid limit and plasticity index to classify it.') };
+    const sym = fineType(LL, PI, yes(q.organic));
+    steps.push(`Liquid limit ${fmt(LL)} is ${LL < 50 ? 'below 50 (L)' : '50 or more (H)'}. PI ${fmt(PI)} is ${PI >= 0.73 * (LL - 20) ? 'on or above' : 'below'} the A-line (PI = ${fmt(0.73 * (LL - 20))})${yes(q.organic) ? ', and the soil is organic' : ''}.`);
+    return { sym, steps };
+  }
+  steps.push(`${fmt(fines)}% passes the No. 200 sieve, which is under 50%, so it is a <b>coarse-grained</b> soil.`);
+  if (isNaN(p4)) return { sym: null, steps: steps.concat('Enter the percent passing the No. 4 sieve.') };
+  const gravel = 100 - p4, sand = p4 - fines, G = gravel > sand ? 'G' : 'S';
+  steps.push(`Gravel (retained on No. 4) is ${fmt(gravel)}% and sand is ${fmt(sand)}%. ${G === 'G' ? 'More than half the coarse fraction is gravel, so it is a <b>gravel (G)</b>.' : 'At least half the coarse fraction is sand, so it is a <b>sand (S)</b>.'}`);
+  const d10 = n(q.d10), d30 = n(q.d30), d60 = n(q.d60);
+  const haveD = d10 > 0 && d30 > 0 && d60 > 0;
+  const Cu = haveD ? d60 / d10 : NaN, Cc = haveD ? d30 * d30 / (d10 * d60) : NaN;
+  const cuMin = G === 'G' ? 4 : 6, wellGraded = haveD && Cu >= cuMin && Cc >= 1 && Cc <= 3;
+  const grade = () => {
+    if (!haveD) return null;
+    steps.push(`C<sub>u</sub> = D<sub>60</sub>/D<sub>10</sub> = ${fmt(Cu)} and C<sub>c</sub> = D<sub>30</sub>²/(D<sub>10</sub>·D<sub>60</sub>) = ${fmt(Cc)}. ${wellGraded ? `That meets C<sub>u</sub> ≥ ${cuMin} and C<sub>c</sub> 1 to 3, so it is <b>well graded (W)</b>.` : `That doesn't meet C<sub>u</sub> ≥ ${cuMin} with C<sub>c</sub> 1 to 3, so it is <b>poorly graded (P)</b>.`}`);
+    return wellGraded ? 'W' : 'P';
+  };
+  const F = q.fineKind === 'clay' ? 'C' : q.fineKind === 'both' ? 'CM' : 'M';
+  if (fines < 5) {
+    steps.push(`Fines are under 5%, so the symbol depends only on grading.`);
+    const g = grade(); if (!g) return { sym: null, steps: steps.concat('Enter D<sub>10</sub>, D<sub>30</sub> and D<sub>60</sub> to check grading.') };
+    return { sym: G + g, steps, Cu, Cc };
+  }
+  if (fines <= 12) {
+    steps.push(`Fines are 5–12%, so it gets a dual symbol: grading plus the type of fines (${F === 'C' ? 'clay, C' : 'silt, M'}).`);
+    const g = grade(); if (!g) return { sym: null, steps: steps.concat('Enter D<sub>10</sub>, D<sub>30</sub> and D<sub>60</sub> to check grading.') };
+    return { sym: `${G}${g}-${G}${F === 'C' ? 'C' : 'M'}`, steps, Cu, Cc };
+  }
+  steps.push(`Fines are more than 12%, so the symbol depends on the type of fines: ${F === 'C' ? 'clayey fines (above the A-line, PI > 7) give C' : F === 'CM' ? 'silty clay fines (PI 4 to 7, above the A-line) give a C-M dual symbol' : 'silty fines (below the A-line or PI < 4) give M'}.`);
+  return { sym: F === 'CM' ? `${G}C-${G}M` : G + F, steps, Cu, Cc };
+}
+function ensureUscsq() { S.uscsq = S.uscsq || { fines: 8, p4: 96, d10: 0.09, d30: 0.18, d60: 0.32, fineKind: 'silt', ll: '', pi: '', organic: false, peat: false }; return S.uscsq; }
+// The soil type page uses D60, D10 and silt content (% passing No. 200) from the USCS page
+function sorpQ() { const u = ensureUscsq(); S.sorp = S.sorp || { group: 'glacial', mix: [] }; return { group: S.sorp.group, d60: u.d60, d10: u.d10, silt: u.fines }; }
+function renderUSCS() {
+  ensureUscsq();
+  const q = S.uscsq, r = classifyUSCS(q), K = 'uscsq.';
+  const inApp = r && r.sym && E.USCS.includes(r.sym);
+  const testOpts = S.tests.map((t, i) => `<option value="${i}">${esc(t.name)}</option>`).join('');
+  const nearest = r && r.sym && !inApp ? (/^(G|S)/.test(r.sym) && +q.fines > 12 ? `The Guide's shape factor tables (Tables 3 and 4) only list GW, GP, GW-GM, GP-GM, GM, SW, SP, SW-SM, SP-SM and SM. For a soil with more than 12% fines, the nearest group is "sand and gravel with more than 12% silt" (SM, GM). Use judgement.` : `The Guide's shape factor tables only cover sands and gravels (GW, GP, GW-GM, GP-GM, GM, SW, SP, SW-SM, SP-SM, SM). This soil isn't covered.`) : '';
+  const result = !r ? '<p class="mut">Enter the percent passing the No. 200 sieve to start.</p>' : `
+    ${r.sym ? `<div class="o big"><span>USCS class</span><b>${r.sym}</b></div><p class="sym">${esc(USCS_NAMES[r.sym] || '')}</p>` : ''}
+    <ol class="rk">${r.steps.map(x => `<li>${x}</li>`).join('')}</ol>
+    ${inApp && S.tests.length ? `<div class="btns"><select id="uscs-test" aria-label="Test to apply to">${testOpts}</select><button data-act="apply-uscs">Use for this test</button></div>` : ''}
+    ${nearest ? `<ul class="warn"><li>${nearest}</li></ul>` : ''}`;
+  const fine = +q.fines >= 50;
+  const ref = [
+    ['Coarse-grained: less than 50% passes No. 200 (0.075 mm)', 'Gravels (G): more than half of coarse fraction retained on No. 4 (4.75 mm)', 'Clean gravel, fines < 5%', [['GW', 'Well-graded gravel, gravel-sand mixtures', 'C<sub>u</sub> ≥ 4 and 1 ≤ C<sub>c</sub> ≤ 3'], ['GP', 'Poorly graded gravel, gravel-sand mixtures', 'Doesn\'t meet the GW requirements']]],
+    ['', '', 'Gravel with fines, > 12%', [['GM', 'Silty gravel, gravel-sand-silt mixtures', 'Fines below A-line or PI < 4'], ['GC', 'Clayey gravel, gravel-sand-clay mixtures', 'Fines above A-line and PI > 7']]],
+    ['', 'Sands (S): half or more of coarse fraction passes No. 4', 'Clean sand, fines < 5%', [['SW', 'Well-graded sand, gravelly sand', 'C<sub>u</sub> ≥ 6 and 1 ≤ C<sub>c</sub> ≤ 3'], ['SP', 'Poorly graded sand, gravelly sand', 'Doesn\'t meet the SW requirements']]],
+    ['', '', 'Sand with fines, > 12%', [['SM', 'Silty sand, sand-silt mixtures', 'Fines below A-line or PI < 4'], ['SC', 'Clayey sand, sand-clay mixtures', 'Fines above A-line and PI > 7']]],
+    ['Fine-grained: 50% or more passes No. 200', 'Silts and clays, liquid limit < 50 (L)', '', [['ML', 'Inorganic silt, very fine sand, rock flour, clayey silt', 'Below A-line or PI < 4'], ['CL', 'Inorganic clay of low to medium plasticity, gravelly, sandy or silty clay', 'Above A-line and PI > 7'], ['OL', 'Organic silt and organic silty clay', 'Organic']]],
+    ['', 'Silts and clays, liquid limit ≥ 50 (H)', '', [['MH', 'Inorganic elastic silt, micaceous silt', 'Below A-line'], ['CH', 'Inorganic fat clay', 'Above A-line'], ['OH', 'Organic clay and silt', 'Organic']]],
+    ['Highly organic soils', '', '', [['Pt', 'Peat and other highly organic soils', 'Identified visually']]],
+  ];
+  const refRows = ref.map(([a, b, c, list]) => list.map(([sym, desc, lab], k) => `<tr><td>${k === 0 ? a : ''}</td><td>${k === 0 ? b : ''}</td><td>${k === 0 ? c : ''}</td><td><b>${sym}</b></td><td>${desc}</td><td>${lab}</td></tr>`).join('')).join('');
+  return `<section class="main solo"><div class="th"><div><h2>Determining the USCS class</h2>
+    <p class="mut">The Unified Soil Classification System (USCS) class of the tested interval sets the shape factor parameters Z<sub>1</sub>, Z<sub>2</sub> and Z<sub>3</sub>. Criteria follow ASTM D2487.</p></div></div>
+    <div class="cols">
+    <div class="panel"><h3>How to classify a soil</h3>
+      <ol>
+      <li><b>Coarse or fine?</b> If less than 50% passes the No. 200 sieve (0.075 mm), the soil is coarse-grained. Otherwise it is fine-grained.</li>
+      <li><b>Gravel or sand?</b> For coarse soils, it is a gravel (G) if more than half the coarse fraction is retained on the No. 4 sieve (4.75 mm). Otherwise it is a sand (S).</li>
+      <li><b>How much fines?</b> Under 5% fines: classify by grading alone (W or P). 5–12% fines: use a dual symbol such as SP-SM. More than 12% fines: classify by the type of fines (M or C).</li>
+      <li><b>Grading.</b> From the grain-size curve, C<sub>u</sub> = D<sub>60</sub>/D<sub>10</sub> and C<sub>c</sub> = D<sub>30</sub>²/(D<sub>10</sub> × D<sub>60</sub>). Gravels are well graded (W) when C<sub>u</sub> ≥ 4 and sands when C<sub>u</sub> ≥ 6, in both cases with C<sub>c</sub> between 1 and 3. Otherwise they are poorly graded (P).</li>
+      <li><b>Type of fines.</b> Fines plotting below the A-line on the plasticity chart, or with PI < 4, are silt (M). Fines above the A-line with PI > 7 are clay (C). The A-line is PI = 0.73 × (LL − 20).</li>
+      <li><b>Fine-grained soils.</b> Use the liquid limit (below 50 is L, 50 or more is H) and the plasticity chart: C above the A-line, M below it, O if organic.</li></ol>
+      <p class="mut">The Guide's shape factor tables split soils at 12% silt. GM and SM (more than 12% silt) use one set of Z parameters, and GW, GP, GW-GM, GP-GM, SW, SP, SW-SM and SP-SM use the other.</p>
+    </div>
+    <div class="panel wide"><h3>Classify a sample</h3>
+      ${row('Passing No. 200 sieve (fines)', inp(K + 'fines', q.fines), '%')}
+      ${fine ? row('Liquid limit, LL', inp(K + 'll', q.ll), '') + row('Plasticity index, PI', inp(K + 'pi', q.pi), '') + row('Organic?', sel(K + 'organic', q.organic === true || q.organic === 'yes' ? 'yes' : 'no', [['no', 'No'], ['yes', 'Yes']]), '')
+        : row('Passing No. 4 sieve', inp(K + 'p4', q.p4), '%') + row('D<sub>10</sub>', inp(K + 'd10', q.d10), 'mm') + row('D<sub>30</sub>', inp(K + 'd30', q.d30), 'mm') + row('D<sub>60</sub>', inp(K + 'd60', q.d60), 'mm') + row('Type of fines', sel(K + 'fineKind', q.fineKind, [['silt', 'Silty (below A-line or PI < 4)'], ['clay', 'Clayey (above A-line, PI > 7)'], ['both', 'Silty clay (PI 4 to 7, above A-line)']]), '', 'only matters above 5% fines')}
+      ${row('Highly organic (peat)?', sel(K + 'peat', q.peat === true || q.peat === 'yes' ? 'yes' : 'no', [['no', 'No'], ['yes', 'Yes']]), '')}
+      ${result}
+    </div></div>
+    <div class="panel"><h3>USCS reference table</h3><div class="scroll"><table class="ref"><tr><th>Major division</th><th></th><th></th><th>Symbol</th><th>Description</th><th>Laboratory criteria</th></tr>${refRows}</table></div>
+      <p class="mut">5–12% fines take dual symbols, for example GW-GM or SP-SM. The grading limits shown here are the ASTM D2487 values.</p></div>
+  </section>`;
+}
+
+function renderReference() {
+  const z = (n, set) => `<tr><td>${n}</td>${set.map(s => `<td>${s.join(' / ')}</td>`).join('')}</tr>`;
+  return `<section class="main solo"><h2>Lookup Tables</h2>
+  <div class="cols">
+  <div class="panel"><h3>Shape factor fitting parameters: Z<sub>1</sub> / Z<sub>2</sub> / Z<sub>3</sub></h3><div class="scroll"><table><tr><th></th><th>≤12% silt</th><th>&gt;12% silt</th></tr>
+    ${z('Uncased, H/r<sub>e</sub> ≤ 20', E.ZSETS.uncasedLow)}${z('Uncased, H/r<sub>e</sub> &gt; 20', E.ZSETS.uncasedHigh)}${z('Cased, L/r<sub>e</sub> ≤ 20', E.ZSETS.casedLow)}${z('Cased, L/r<sub>e</sub> &gt; 20', E.ZSETS.casedHigh)}</table></div>
+    <p class="mut">Uncased (USSBP) when H/L ≤ 1.2, cased (CSSBP) above. C = [ (H/r<sub>e</sub>) / (Z<sub>1</sub> + Z<sub>2</sub>·H/r<sub>e</sub>) ]<sup>Z<sub>3</sub></sup>.</p></div>
+  <div class="panel"><h3>Soil sorption number α* and recharge correction factor (CF<sub>r</sub>)</h3><div class="scroll"><table class="num sorp"><tr><th rowspan="2">Soil</th><th rowspan="2">α* (1/m)</th><th rowspan="2">α* (1/ft)</th><th colspan="3" class="grp">CF<sub>r</sub></th></tr><tr><th>H/r<sub>e</sub> &lt; 0.3</th><th>H/r<sub>e</sub> 0.3–3</th><th>H/r<sub>e</sub> &gt; 3</th></tr>
+    ${E.SOILS.map(s => `<tr><td>${s[1]}</td><td>${s[2]}</td><td>${fmt(s[2] * 0.305)}</td>${s[3].map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table></div></div>
+  <div class="panel clog"><h3>Clogging and facility lookups</h3><div class="scroll"><table><tr><th>Facility type</th><th>Treated as</th></tr>${E.FACILITIES.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</table>
+    <table class="num"><tr><th>Predominant surface draining to facility</th><th>CLOG<sub>load</sub></th></tr>${E.SURFACES.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</table>
+    <table class="num"><tr><th>Pre-treatment</th><th>CLOG<sub>pre</sub></th></tr>${E.PRETREAT.map(f => `<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</table></div></div>
+  <div class="panel" id="formulas"><h3>Changes from the Jan 14 2026 workbook</h3>
+    <p>These corrections are applied here and in the corrected workbook copy, so results can differ slightly from the original file.</p>
+    <ol><li><b>π at full precision.</b> The workbook used 3.14 for π.</li>
+    <li><b>K<sub>d</sub> includes CF<sub>f</sub>.</b> Correction Factors B41 left out CF<sub>f</sub>. Guide Eq. 6 includes it.</li>
+    <li><b>M<sub>size</sub> is 0.9 for 2,000–5,000 ft²</b>, as in Guide Table 6. The workbook used 0.95.</li>
+    <li><b>M<sub>test</sub> on well tests checks 10%.</b> The Well Test sheet compared with −10%, so a 5–10% change gave 0.9 in place of 0.95.</li>
+    <li><b>Pit test volume.</b> The Pit Test sheet summed volume over rows 5–103 only (297 gal for TP-2). This app sums the whole test window (410 gal). It is for information only.</li></ol>
+    <p class="mut">Based on Infiltration Guide, Near-Term Action 2018-0827, by Kindred Hydro, Inc.</p></div>
+  </div></section>`;
+}
+
+// ---------- Charts ----------
+function axisTicks(lo, hi, n) {
+  const span = hi - lo || 1, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function drawTestChart() {
+  const s = $('#tchart'); if (!s) return;
+  const t = S.tests.find(x => x.id === S.ui.test) || S.tests[0]; if (!t) return;
+  const an = t.ans.find(a => a.id === S.ui.an[t.id]) || t.ans[0];
+  const rows = E.prepRows(E.parseData(t.data).rows, +t.p.corr || 0);
+  const W = s.clientWidth, H = s.clientHeight;
+  if (!rows.length) { s.innerHTML = `<div class="empty">Paste transducer and flow data below to see the test.</div>`; return; }
+  const m = { l: 56, r: 56, t: 32, b: 42 }, ph = H - m.t - m.b;
+  const t0 = rows[0].t, t1 = rows[rows.length - 1].t || 1;
+  const C = t.chart || {}, num = v => v === '' || v === null || v === undefined || isNaN(+v) ? null : +v;
+  // Auto scales, overridden by any axis limits the user enters
+  let hmin = num(C.hmin) ?? Math.min(0, ...rows.map(r => r.eh));
+  let hmax = num(C.hmax) ?? (Math.max(...rows.map(r => r.eh)) * 1.08 || 1);
+  let fmin = num(C.fmin) ?? 0;
+  let fmax = num(C.fmax) ?? (Math.max(...rows.map(r => r.flow || 0)) * 1.1 || 1);
+  if (hmax <= hmin) hmax = hmin + 1;
+  if (fmax <= fmin) fmax = fmin + 1;
+  const x = v => m.l + (v - t0) / (t1 - t0) * (W - m.l - m.r);
+  const yh = v => m.t + ph - (v - hmin) / (hmax - hmin) * ph;
+  const yf = v => m.t + ph - (v - fmin) / (fmax - fmin) * ph;
+  let cur = '';
+  rows.forEach(r => { cur += (cur ? 'L' : 'M') + `${x(r.t).toFixed(1)},${yh(r.eh).toFixed(1)}`; });
+  let fl = '';
+  rows.forEach((r, k) => { const v = r.flow ?? 0; fl += k ? `H${x(r.t).toFixed(1)}V${yf(v).toFixed(1)}` : `M${x(r.t).toFixed(1)},${yf(v).toFixed(1)}`; });
+  const narrow = W < 520;
+  const xt = axisTicks(t0, t1, narrow ? 4 : 8), ht = axisTicks(hmin, hmax, 5), ft = axisTicks(fmin, fmax, 5);
+  const ss = an ? an.ss : null;
+  const band = ss !== null ? `<rect x="${x(Math.max(t0, ss - 60))}" y="${m.t}" width="${Math.max(0, x(ss) - x(Math.max(t0, ss - 60)))}" height="${ph}" class="band"/>
+    <line x1="${x(ss)}" x2="${x(ss)}" y1="${m.t}" y2="${H - m.b}" class="ssl"/><text x="${x(ss) > W - 150 ? x(ss) - 6 : x(ss) + 6}" y="${m.t + 14}" class="lbl" text-anchor="${x(ss) > W - 150 ? 'end' : 'start'}">Steady state ${ss} min</text>` : '';
+  const spans = t.ans.map(a => a.start != null && a.start !== '' ? `<line x1="${x(+a.start)}" x2="${x(+a.start)}" y1="${m.t}" y2="${H - m.b}" class="st"/>` : '').join('');
+  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <defs><clipPath id="plotclip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${ph}"/></clipPath></defs>
+    ${ht.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${yh(v)}" y2="${yh(v)}" class="gl"/><text x="${m.l - 6}" y="${yh(v) + 4}" class="tk hdt" text-anchor="end">${fmt(v)}</text>`).join('')}
+    ${ft.map(v => `<line x1="${W - m.r}" x2="${W - m.r + 4}" y1="${yf(v)}" y2="${yf(v)}" class="flr"/><text x="${W - m.r + 7}" y="${yf(v) + 4}" class="tk flt">${fmt(v)}</text>`).join('')}
+    <line x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H - m.b}" class="ax hdax"/><line x1="${W - m.r}" x2="${W - m.r}" y1="${m.t}" y2="${H - m.b}" class="ax flax"/>
+    ${xt.map(v => `<text x="${x(v)}" y="${H - m.b + 18}" class="tk" text-anchor="middle">${fmt(v)}</text>`).join('')}
+    <text x="${(W + m.l - m.r) / 2}" y="${H - 2}" class="tk" text-anchor="middle">Elapsed time (min)</text>
+    <text x="${m.l}" y="${m.t - 14}" class="lbl hdt" text-anchor="middle">Head (ft)</text><text x="${W - m.r}" y="${m.t - 14}" class="lbl flt" text-anchor="middle">Flow (gpm)</text>
+    ${band}${spans}
+    <g clip-path="url(#plotclip)"><path d="${fl}" class="flr"/><path d="${cur}" class="hd"/></g>
+    <rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${ph}" fill="transparent" id="hit"/></svg>`;
+  s.querySelector('#hit').addEventListener('click', ev => {
+    const b = s.getBoundingClientRect(), v = t0 + (ev.clientX - b.left - m.l) / (W - m.l - m.r) * (t1 - t0);
+    const near = rows.reduce((a, r) => Math.abs(r.t - v) < Math.abs(a.t - v) ? r : a, rows[0]);
+    an.ss = near.t; commit(true);
+  });
+}
+function niceUp(v) { const mag = 10 ** Math.floor(Math.log10(v)); return [1, 2, 2.5, 5, 10].map(k => k * mag).find(k => k >= v * (1 - 1e-9)); }
+function drawRating() {
+  const s = $('#rchart'); if (!s) return;
+  const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; if (!f) return;
+  const r = facResolved(f).r, hz = f.type === 'horizontal';
+  const W = s.clientWidth, H = s.clientHeight, m = { l: 56, r: hz ? 56 : 20, t: 22, b: 34 }, ph = H - m.t - m.b;
+  const pts = r.rows, Hm = +f.Hmax || 1;
+  const C = f.chart || {}, num = v => v === '' || v === null || v === undefined || isNaN(+v) ? null : +v;
+  // Q axis: automatic unless the user entered limits
+  const qauto = Math.max(...pts.map(p => p.gpm)) * 1.1 || 1;
+  let qmin = num(C.qmin) ?? 0, qmax = num(C.qmax) ?? qauto;
+  if (qmax <= qmin) qmax = qmin + 1;
+  const yt = axisTicks(qmin, qmax, 4);
+  // Infiltration rate axis: by default lined up with the Q gridlines
+  let imin, imax, it;
+  if (hz) {
+    if (num(C.imin) === null && num(C.imax) === null && qmin === 0) {
+      const qstep = yt[1] - yt[0] || qmax, nGrid = qmax / qstep;
+      const istep = niceUp((Math.max(...pts.map(p => p.I)) * 1.05 || 1) / nGrid);
+      imin = 0; imax = istep * nGrid; it = yt.map(q => q / qstep * istep);
+    } else {
+      imin = num(C.imin) ?? 0; imax = num(C.imax) ?? (Math.max(...pts.map(p => p.I)) * 1.1 || 1);
+      if (imax <= imin) imax = imin + 1;
+      it = axisTicks(imin, imax, 4);
+    }
+  }
+  const x = v => m.l + v / Hm * (W - m.l - m.r), y = v => m.t + ph - (v - qmin) / (qmax - qmin) * ph;
+  const yi = v => m.t + ph - (v - imin) / (imax - imin) * ph;
+  const line = pts.map((p, k) => `${k ? 'L' : 'M'}${x(p.H).toFixed(1)},${y(p.gpm).toFixed(1)}`).join('');
+  const iline = hz ? pts.map((p, k) => `${k ? 'L' : 'M'}${x(p.H).toFixed(1)},${yi(p.I).toFixed(1)}`).join('') : '';
+  const xt = axisTicks(0, Hm, W < 520 ? 3 : 6);
+  const firstCased = !hz && pts.find(p => p.method === 'Cased');
+  const shade = firstCased ? `<rect x="${x(firstCased.H - Hm / 40)}" y="${m.t}" width="${x(Hm) - x(firstCased.H - Hm / 40)}" height="${ph}" class="band"/><text x="${x(firstCased.H - Hm / 40) + 6}" y="${m.t + 14}" class="lbl">Cased</text>` : '';
+  const d = hz ? r.design : null;
+  const dIn = d && d.gpm >= qmin && d.gpm <= qmax;
+  s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <defs><clipPath id="rclip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${ph}"/></clipPath></defs>${shade}
+    ${yt.map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${m.l - 6}" y="${y(v) + 4}" class="tk" text-anchor="end">${fmt(v)}</text>`).join('')}
+    ${xt.map(v => `<text x="${x(v)}" y="${H - m.b + 18}" class="tk" text-anchor="middle">${fmt(v)}</text>`).join('')}
+    <text x="${(W + m.l - m.r) / 2}" y="${H - 2}" class="tk" text-anchor="middle">Ponding depth (ft)</text>
+    <text x="${m.l}" y="${m.t - 8}" class="lbl hdt">Q (gpm)</text>
+    ${hz ? `${it.map(v => `<text x="${W - m.r + 6}" y="${yi(v) + 4}" class="tk flt">${in2(v)}</text>`).join('')}<text x="${W - m.r}" y="${m.t - 8}" class="lbl flt" text-anchor="end">Infiltration rate (in/hr)</text>` : ''}
+    <g clip-path="url(#rclip)">${hz ? `<path d="${iline}" class="flr"/>` : ''}<path d="${line}" class="hd"/>
+    ${dIn ? `<circle cx="${x(d.H)}" cy="${y(d.gpm)}" r="5" class="dot"/>` : ''}</g>
+    ${dIn ? `<text x="${x(d.H) + 8}" y="${Math.max(m.t + 12, y(d.gpm) - 10)}" class="lbl">Design: ${in2(d.I)} in/hr</text>` : ''}
+  </svg>`;
+}
+
+// ---------- Render ----------
+function render() {
+  const v = view();
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  $('#pname').value = S.name;
+  const a = document.activeElement, id = a && a.id, ss = a && a.selectionStart, se = a && a.selectionEnd, raw = a && a.hasAttribute && a.hasAttribute('data-num') ? a.value : null;
+  $('#view').innerHTML = { tests: renderTests, kd: renderKd, capacity: renderCapacity, mounding: renderMounding, reference: renderReference, sorption: renderSorption, uscs: renderUSCS }[v]();
+  if (id) { const e = document.getElementById(id); if (e && e !== a) { if (raw !== null) e.value = raw; e.focus(); try { if (ss !== null && e.setSelectionRange) e.setSelectionRange(ss, se); } catch (er) {} } }
+  drawTestChart(); drawRating();
+}
+function commit(rerender) { save(); if (rerender) render(); }
+
+function setPath(path, val) {
+  const ks = path.split('.'); let o = S;
+  for (let k = 0; k < ks.length - 1; k++) o = o[ks[k]];
+  const last = ks[ks.length - 1], old = o[last];
+  o[last] = val;
+}
+
+// ---------- Files ----------
+async function download(filename, data, type) {
+  try {
+    if (window.claude && window.claude.use) {
+      const d = await window.claude.use('downloads');
+      if (d) { await d.save({ filename, data }); return toast('Saved ' + filename); }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { toast('The download was not saved.'); }
+}
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); toast(what + ' copied. Paste it into Excel or your model.'); } catch (e) { toast('Copy was blocked by the browser.'); }
+}
+let tt; function toast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 3200); }
+const slug = s => (s || 'project').replace(/[^\w\-]+/g, '_').slice(0, 60);
+
+function ratingTSV(f, sep = '\t') {
+  const r = facResolved(f).r;
+  if (f.type === 'horizontal') return ['Ponding depth (ft)', 'Area (ft2)', 'Q (cfs)', 'Q (gpm)', 'Infiltration rate (in/hr)'].join(sep) + '\n' + r.rows.map(x => [x.H, x.A, x.Q, x.gpm, x.I].map((v, k) => k === 3 ? v.toFixed(1) : +v.toPrecision(6)).join(sep)).join('\n');
+  return ['Ponding depth (ft)', 'Method', 'Q (cfs)', 'Q (gpm)'].join(sep) + '\n' + r.rows.map(x => [+x.H.toPrecision(6), x.method, +x.Q.toPrecision(6), x.gpm.toFixed(1)].join(sep)).join('\n');
+}
+function report() {
+  const tr = (l, v) => `<tr><td>${l}</td><td>${v}</td></tr>`;
+  const tests = S.tests.map(t => `<h2>${esc(t.name)} <small>${t.type === 'pit' ? 'Test pit' : 'Test well'} · ${esc(t.date)}</small></h2><table>${t.ans.map(a => { const r = resultFor(t, a); return r.err ? tr(esc(a.label), esc(r.err)) : tr(esc(a.label), `SS ${a.ss} min · H ${fmt(r.H)} ft · Q ${in1(r.Qgpm)} gpm · ${r.method} · C ${fmt(r.C)} · α* ${fmt(r.a)} 1/ft · <b>Kb ${fmt(r.Kb)} ft/d</b> · Mtest ${fmt(r.Mtest)} · Msoil ${fmt(r.Msoil)}`); }).join('')}</table>${t.notes ? `<p>${esc(t.notes)}</p>` : ''}`).join('');
+  const opts = S.opts.map(o => { const x = optResolved(o), c = x.c; return tr(esc(o.label), `Kb ${fmt(x.o.Kb)} · CFf ${fmt(c.CFf)} · CFr ${fmt(c.CFr)} · CFu ${fmt(c.CFu)} · CFw ${fmt(c.CFw)} · CFm ${c.CFm === null ? 'MA' : fmt(c.CFm)} · CFc ${fmt(c.CFc)} · <b>Kd ${fmt(c.Kd)} ft/d (${in2(c.Kd * 12 / 24)} in/hr)</b>`); }).join('');
+  const facs = S.facs.map(f => { const R = facResolved(f); return `<h3>${esc(f.name)}</h3><p>Kd ${fmt(R.f.Kd)} ft/d · Hmax ${fmt(+f.Hmax)} ft${f.type === 'horizontal' ? ` · <b>design rate ${in2(R.r.design.I)} in/hr</b>` : ''} · max Q ${fmt(R.r.maxQ, 4)} cfs (${in1(R.r.maxQ * 448.8)} gpm)</p><pre>${esc(ratingTSV(f, '  |  '))}</pre>`; }).join('');
+  const mr = E.mounding(S.mound);
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(S.name)} infiltration summary</title><link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Playfair+Display&display=swap" rel="stylesheet"><style>body{font:14px/1.55 'Open Sans',Arial,sans-serif;max-width:800px;margin:32px auto;padding:0 16px;color:#1b1b1b}table{border-collapse:collapse;width:100%}td{border-top:1px solid #dcdfea;padding:6px;vertical-align:top}h1,h2{font-family:'Playfair Display',Georgia,serif;font-weight:400;color:#283878}h1{font-size:28px}h2{font-size:20px;margin-top:28px;border-bottom:2px solid #283878;padding-bottom:4px}h3{color:#283878}small{color:#595959;font-weight:normal}pre{font-size:12px;background:#f2f3fb;padding:8px;overflow:auto}.kh{display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid #283878;padding-bottom:10px;margin-bottom:12px}.kh img{height:40px;display:block}.lg em{display:none;font:700 19px/1 'Open Sans',Arial,sans-serif;font-style:normal;border:3px solid #002e5e}.lg em b{color:#00943d;padding:7px}.lg em i{font-style:normal;color:#fff;background:#002e5e;padding:7px}.lg.no img{display:none}.lg.no em{display:inline-flex}.kh>span:last-child{font-size:11px;text-transform:uppercase;letter-spacing:.125em;color:#283878}.kf{margin-top:36px;border-top:1px solid #dcdfea;padding-top:12px;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:.083em;color:#595959}</style></head><body><div class="kh"><span class="lg"><img src="data:image/webp;base64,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" alt="Kindred Hydro" onerror="this.parentNode.className='lg no'"><em><b>Kindred</b><i>Hydro</i></em></span><span>Hydrogeologic consulting</span></div>
+  <h1>${esc(S.name)}</h1><p>Infiltration calculation summary · ${new Date().toLocaleDateString()}</p>
+  <h2>Field tests (Kb)</h2>${tests}<h2>Design hydraulic conductivity (Kd)</h2><table>${opts}</table><h2>Facility capacity</h2>${facs}
+  <h2>Mounding screening</h2><table>${tr('Could mounding limit capacity?', mr.capacity)}${tr('Impact location close enough to be a concern?', mr.close)}${tr('Mounding analysis required for impacts?', mr.impacts + ` (FLUXΔ ${pct(mr.delta)})`)}</table><div class="kf">Prepared with the Kindred Hydro Stormwater Infiltration Workbook · kindredhydro.com</div></body></html>`;
+  download(slug(S.name) + '-summary.html', html, 'text/html');
+}
+
+// ---------- Events ----------
+document.addEventListener('input', e => {
+  if (e.target.dataset && e.target.dataset.imp && pendingImport) { const [k, f] = e.target.dataset.imp.split('.'); if (f === 'name') pendingImport.sheets[+k].name = e.target.value; return; }
+  const b = e.target.dataset && e.target.dataset.b; if (!b) return;
+  if (e.target.hasAttribute('data-lazy')) { setPath(b, e.target.value); save(); return; }
+  const isNum = e.target.hasAttribute('data-num');
+  if (isNum) {
+    // Keep the typed text as is (e.g. "6.", "0.0", "-") and only update results once it parses as a number.
+    const raw = e.target.value.trim().replace(/,/g, '');
+    if (raw === '') setPath(b, /\.(end|start)$/.test(b) ? null : '');
+    else if (/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(raw)) setPath(b, Number(raw));
+    else return;
+    return commit(true);
+  }
+  setPath(b, e.target.value);
+  commit(e.target.tagName === 'SELECT' || /\.(src)$/.test(b));
+});
+document.addEventListener('change', e => {
+  if (e.target.hasAttribute && e.target.hasAttribute('data-lazy')) { setPath(e.target.dataset.b, e.target.hasAttribute('data-date') ? usDate(e.target.value) : e.target.value); save(); setTimeout(render, 0); }
+  else if (e.target.dataset && e.target.dataset.b && e.target.type === 'text' && !e.target.hasAttribute('data-num')) { save(); setTimeout(render, 0); }
+});
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, t = S.tests.find(x => x.id === S.ui.test) || S.tests[0];
+  if (act === 'pick-an' && (e.target.closest('input,button,select'))) return;
+  if (act === 'pick-test') { S.ui.test = el.dataset.id; }
+  else if (act === 'pick-an') { S.ui.an[t.id] = el.dataset.id; }
+  else if (act === 'add-test') {
+    const id = uid(), pit = el.dataset.type === 'pit';
+    S.tests.push({ id, type: el.dataset.type, name: pit ? `TP-${S.tests.length + 1}` : `B-${S.tests.length + 1}`, date: usDate(new Date().toISOString().slice(0, 10)), data: '',
+      p: defaultP(el.dataset.type),
+      ans: [{ id: 'a1', label: 'Steady-state test', ss: 360, start: 0, end: null }], notes: '' });
+    S.ui.test = id; S.ui.an[id] = 'a1';
+  }
+  else if (act === 'del-test') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again to delete'; return; } S.tests = S.tests.filter(x => x !== t); S.ui.test = S.tests[0]?.id; }
+  else if (act === 'do-import') {
+    let last = null;
+    for (const s of pendingImport.sheets.filter(s => s.include && s.n)) {
+      let name = (s.name || s.sheet).trim(), k = 2; const base = name;
+      while (S.tests.some(t => t.name === name)) name = `${base} (${k++})`;
+      const id = uid();
+      S.tests.push({ id, type: s.type, name, date: s.date, data: s.data, p: defaultP(s.type), ans: [{ id: 'a1', label: 'Steady-state test', ss: s.ss, start: s.start, end: null }], notes: '' });
+      S.ui.an[id] = 'a1'; last = last || id;
+    }
+    const n = pendingImport.sheets.filter(s => s.include && s.n).length;
+    pendingImport = null; if (last) S.ui.test = last; toast(`Imported ${n} test${n === 1 ? '' : 's'}. Enter the test characteristics for each.`);
+  }
+  else if (act === 'cancel-import') { pendingImport = null; }
+  else if (act === 'apply-uscs') { const r = classifyUSCS(S.uscsq), tt = S.tests[+$('#uscs-test').value]; if (r && r.sym && tt) { tt.p.uscs = r.sym; S.ui.test = tt.id; toast(`${tt.name} USCS class set to ${r.sym}`); location.hash = 'tests'; } }
+  else if (act === 'apply-sorp') { const m = sorptionMatch(sorpQ()), ti = +$('#sorp-test').value, tt = S.tests[ti]; if (m && tt) { tt.p.soil = m.pick.k; S.ui.test = tt.id; toast(`${tt.name} soil type set to ${m.pick.name}`); location.hash = 'tests'; } }
+  else if (act === 'auto-scale') { t.chart = {}; }
+  else if (act === 'auto-scale-fac') { const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; if (f) f.chart = {}; }
+  else if (act === 'add-an') { const a = t.ans.find(a => a.id === S.ui.an[t.id]) || t.ans[0]; const n = { ...a, id: uid(), label: 'Analysis ' + (t.ans.length + 1) }; t.ans.push(n); S.ui.an[t.id] = n.id; }
+  else if (act === 'del-an') { t.ans = t.ans.filter(a => a.id !== el.dataset.id); }
+  else if (act === 'add-opt') { const last = S.opts[S.opts.length - 1]; S.opts.push({ ...(last || sample().opts[0]), id: uid(), label: 'Option ' + (S.opts.length + 1) }); }
+  else if (act === 'del-opt') { S.opts = S.opts.filter(o => o.id !== el.dataset.id); }
+  else if (act === 'pick-fac') { S.ui.fac = el.dataset.id; }
+  else if (act === 'add-fac') { const d = sample().facs.find(f => f.type === el.dataset.type); const n = { ...d, id: uid(), name: (el.dataset.type === 'horizontal' ? 'Facility ' : 'Drywell ') + (S.facs.length + 1) }; S.facs.push(n); S.ui.fac = n.id; }
+  else if (act === 'del-fac') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again to delete'; return; } S.facs = S.facs.filter(f => f.id !== S.ui.fac); S.ui.fac = S.facs[0]?.id; }
+  else if (act === 'copy-rating') { const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; return copy(ratingTSV(f), 'Rating table'); }
+  else if (act === 'csv-rating') { const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; return download(slug(f.name) + '-rating.csv', ratingTSV(f, ','), 'text/csv'); }
+  else if (act === 'copy-calc') {
+    const rows = E.prepRows(E.parseData(t.data).rows, +t.p.corr || 0); let F = 0;
+    const txt = 'Time (min)\tHead (ft)\tFlow (gpm)\tCorrected head (ft)\tFlow (cf/day)\n' + rows.map(r => [r.t, r.head, r.flow ?? '', r.eh, +r.cfd.toFixed(3)].join('\t')).join('\n');
+    return copy(txt, 'Calculated table');
+  }
+  else if (act === 'save') { return download(slug(S.name) + '.infil.json', JSON.stringify(S, null, 1), 'application/json'); }
+  else if (act === 'report') { return report(); }
+  else if (act === 'new') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again: clears everything'; setTimeout(() => { delete el.dataset.sure; el.textContent = 'New'; }, 4000); return; } S = { ...sample(), name: 'New project', tests: [], opts: [sample().opts[0]], facs: [sample().facs[0]], ui: { an: {} } }; S.opts[0].label = 'Option 1'; delete el.dataset.sure; el.textContent = 'New'; }
+  else if (act === 'example') { S = sample(); }
+  else return;
+  commit(true);
+});
+document.addEventListener('change', e => {
+  const inpEl = e.target;
+  if (inpEl.dataset && inpEl.dataset.act === 'import-wb' && inpEl.files[0]) { readWorkbook(inpEl.files[0]); inpEl.value = ''; }
+  if (inpEl.dataset && inpEl.dataset.imp && pendingImport) {
+    const [k, f] = inpEl.dataset.imp.split('.'); pendingImport.sheets[+k][f] = inpEl.type === 'checkbox' ? inpEl.checked : inpEl.value;
+    if (inpEl.type === 'checkbox') setTimeout(render, 0);
+  }
+  if (inpEl.dataset && inpEl.dataset.act === 'load-data' && inpEl.files[0]) {
+    inpEl.files[0].text().then(txt => { const t = S.tests.find(x => x.id === S.ui.test); t.data = txt; commit(true); toast(`Loaded ${E.parseData(txt).rows.length} readings`); });
+  }
+  if (inpEl.id === 'openfile' && inpEl.files[0]) {
+    inpEl.files[0].text().then(txt => { try { const o = JSON.parse(txt); if (!o.tests || !o.opts) throw 0; S = o; S.ui = S.ui || { an: {} }; S.tests.forEach(t => t.date = usDate(t.date)); S.opts.forEach(o => o.facility = E.facName(o.facility)); commit(true); toast('Opened ' + (S.name || 'project')); } catch (er) { toast('That file is not a saved infiltration project.'); } inpEl.value = ''; });
+  }
+  if (inpEl.dataset && inpEl.dataset.mix) { const k = inpEl.dataset.mix; S.sorp.mix = inpEl.checked ? [...new Set([...S.sorp.mix, k])] : S.sorp.mix.filter(x => x !== k); save(); setTimeout(render, 0); }
+  if (inpEl.name === 'mode') { S.mode = inpEl.value; commit(true); }
+  if (inpEl.id === 'pname') { S.name = inpEl.value; save(); }
+});
+window.addEventListener('hashchange', render);
+const ro = new ResizeObserver(() => { drawTestChart(); drawRating(); });
+ro.observe($('#view'));
+render();
+}
+
+</script>
+<footer class="site">Copyright © 2026 Kindred Hydro · All rights reserved · <a href="https://kindredhydro.com/" target="_blank" rel="noopener">kindredhydro.com</a></footer>
+</body>
+</html>
