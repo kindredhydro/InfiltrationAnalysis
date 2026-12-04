@@ -30,7 +30,6 @@ python3 build.py
 - `src/shell.html`: page layout and styles
 - `src/engine.js`: calculation engine
 - `src/app.js`: user interface
-- `src/pit.tsv` and `src/well.tsv`: example test data
 - `src/logo.webp`: logo, embedded into the page when it is built
 
 ## Disclaimer

@@ -17,29 +17,22 @@ const fmt = (x, d = 3) => {
 const pct = x => x === null || x === undefined || Number.isNaN(x) ? '–' : (x * 100).toFixed(1) + '%';
 
 // ---------- State ----------
+// Defaults used for new options and facilities (no project data).
 const sample = () => ({
-  v: 1, name: 'Example project (workbook sample data)', mode: 'workbook',
-  tests: [
-    { id: 'tp2', type: 'pit', name: 'TP-2', date: '06/08/2021', data: SAMPLE_PIT,
-      p: { corr: 0, depth: 7.5, interval: '6.5-7.5', len: 6.5, wid: 4, meter: 300, uscs: 'SP-SM', soil: 'St F-C Sand' },
-      ans: [{ id: 'a1', label: 'Steady-state test', ss: 366, start: 0, end: null }],
-      notes: 'Filled pit to 0.7 ft. Switched meters and restarted flow at 26 minutes. Adjusted meter flow as needed during test. Significant caving during test.' },
-    { id: 'b102', type: 'well', name: 'CH B-102', date: '09/07/2021', data: SAMPLE_WELL,
-      p: { corr: 3, drill: 'Sonic', depth: 42, interval: '17-42', sandMax: 24, re: 0.33, casing: 2 / 12, stickup: -0.5, meter: 17791, trans: 1.2, uscs: 'SP-SM', soil: 'F Qva' },
-      ans: [{ id: 'a1', label: 'First test (89 min), not steady', ss: 89, start: 0, end: 98 }, { id: 'a2', label: 'Second test (559 min)', ss: 559, start: 204, end: null }],
-      notes: 'Ran steady state test from 8:00-9:38. Started 2nd steady state test at 11:25, ended at 5:26 (6 hours). Did not evaluate head loss or pressure head. Probably significant head loss in screen, overestimating K.' },
-  ],
+  v: 1, name: 'New project', mode: 'workbook',
+  tests: [],
   opts: [
-    { id: 'o1', label: 'Option 1', src: 'manual', Kb: 0.57, flowVerified: 'Yes', Hmax: 0.93, re: 2.9, soil: 'St F-C Sand', testType: 'Borehole/Well', facility: 'Shallow basin (Hmax < re)', area: 1000, depth: 3, mtestCat: '5-10%', pretreat: 'Filter media (no compost)', surface: 'Roof', maint: 2, dia: 3.3, CFu: 1 },
-    { id: 'o2', label: 'TP-2 to bioretention', src: 'tp2:a1', Kb: 0.57, flowVerified: 'Yes', Hmax: 1.5, re: 10, soil: 'St F-C Sand', testType: 'Pit', facility: 'Bioretention facility', area: 4000, depth: 8, mtestCat: '<5%', pretreat: 'Filter media (no compost)', surface: 'Parking', maint: 1, dia: 0, CFu: 0.8 },
+    { id: 'o1', label: 'Option 1', src: 'manual', Kb: 1, flowVerified: 'Yes', Hmax: 1, re: 3, soil: 'St F-C Sand', testType: 'Pit', facility: 'Shallow basin (Hmax < re)', area: 1000, depth: 5, mtestCat: '<5%', pretreat: 'Filter media (no compost)', surface: 'Roof', maint: 1, dia: 3, CFu: 1 },
   ],
   facs: [
-    { id: 'f1', type: 'horizontal', name: 'Infiltration pond', src: 'manual', Kd: 2, Hmax: 1, A0: 10000, A1: 10000, uscs: 'SM', soil: 'Silty Qva' },
-    { id: 'f2', type: 'drywell', name: 'Drywell DW-1', src: 'manual', Kd: 0.22, Hmax: 6, L: 6, re: 3.3, trans: 1.2, uscs: 'SP-SM', soil: 'St F-C Sand' },
+    { id: 'f1', type: 'horizontal', name: 'Facility 1', src: 'manual', Kd: 1, Hmax: 1, A0: 1000, A1: 1000, uscs: 'SP-SM', soil: 'St F-C Sand' },
+    { id: 'f2', type: 'drywell', name: 'Drywell 1', src: 'manual', Kd: 1, Hmax: 5, L: 5, re: 1.5, trans: 1.2, uscs: 'SP-SM', soil: 'St F-C Sand' },
   ],
   mound: { gw: 3, P: 40, imp: 0.1, vegInf: 0.5, vegOff: 0.1, cw: 400, cl: 1200, ind: 10, sfr: 80, rural: 10, dist: 201 },
-  ui: { test: 'tp2', an: { tp2: 'a1', b102: 'a2' }, fac: 'f1' },
+  ui: { an: {}, fac: 'f1' },
 });
+// A new, empty project: no tests, one Kd option and one facility to start from.
+const blank = () => { const d = sample(); return { ...d, facs: [d.facs[0]] }; };
 // Dates are kept as MM/DD/YYYY text. Accepts 11/4/21, 11-04-2021 or 2021-11-04 and tidies on leaving the field.
 function usDate(v) {
   v = String(v || '').trim(); let m;
@@ -49,7 +42,7 @@ function usDate(v) {
 }
 const KEY = 'infiltration-workbook-v1';
 let S;
-try { S = JSON.parse(localStorage.getItem(KEY)) || sample(); } catch (e) { S = sample(); }
+try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { S = blank(); }
 (S.tests || []).forEach(t => t.date = usDate(t.date));
 (S.opts || []).forEach(o => o.facility = E.facName(o.facility));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -196,7 +189,7 @@ function renderTests() {
     return `<button class="ti ${t && x.id === t.id ? 'on' : ''}" data-act="pick-test" data-id="${esc(x.id)}"><span>${esc(x.name || 'Untitled')}<small>${x.type === 'pit' ? 'Test pit' : 'Test well'}${x.date ? ' · ' + esc(x.date) : ''}</small></span><b>${r.Kb !== undefined ? fmt(r.Kb) : '–'}<em> ft/d</em></b></button>`;
   }).join('');
   const side = `<aside class="side"><h2>Tests</h2>${list || '<p class="mut">No tests yet.</p>'}<div class="btns"><button data-act="add-test" data-type="pit">Add pit test</button><button data-act="add-test" data-type="well">Add well test</button><label class="file">Import workbook (.xlsx)<input type="file" accept=".xlsx,.xlsm,.xls,.csv" data-act="import-wb"></label></div><p class="mut">One test per sheet, with columns Date/Time, Head (ft) and Flow (gpm).</p></aside>`;
-  if (!t) return `${importPanel()}<div class="split">${side}<section></section></div>`;
+  if (!t) return `${importPanel()}<div class="split">${side}<section class="main"><p class="mut">No tests yet. Add a pit or well test, or import a workbook with one test per sheet, to get started.</p></section></div>`;
   t.chart = t.chart || {};
   const i = S.tests.indexOf(t), P = `tests.${i}.p.`;
   const an = t.ans.find(a => a.id === S.ui.an[t.id]) || t.ans[0];
@@ -558,7 +551,7 @@ function renderReference() {
     <li><b>K<sub>d</sub> includes CF<sub>f</sub>.</b> Correction Factors B41 left out CF<sub>f</sub>. Guide Eq. 6 includes it.</li>
     <li><b>M<sub>size</sub> is 0.9 for 2,000–5,000 ft²</b>, as in Guide Table 6. The workbook used 0.95.</li>
     <li><b>M<sub>test</sub> on well tests checks 10%.</b> The Well Test sheet compared with −10%, so a 5–10% change gave 0.9 in place of 0.95.</li>
-    <li><b>Pit test volume.</b> The Pit Test sheet summed volume over rows 5–103 only (297 gal for TP-2). This app sums the whole test window (410 gal). It is for information only.</li></ol>
+    <li><b>Pit test volume.</b> The Pit Test sheet summed volume over rows 5–103 only. This app sums the whole test window. It is for information only.</li></ol>
     <p class="mut">Based on Infiltration Guide, Near-Term Action 2018-0827, by Kindred Hydro, Inc.</p></div>
   </div></section>`;
 }
@@ -786,8 +779,7 @@ document.addEventListener('click', e => {
   }
   else if (act === 'save') { return download(slug(S.name) + '.infil.json', JSON.stringify(S, null, 1), 'application/json'); }
   else if (act === 'report') { return report(); }
-  else if (act === 'new') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again: clears everything'; setTimeout(() => { delete el.dataset.sure; el.textContent = 'New'; }, 4000); return; } S = { ...sample(), name: 'New project', tests: [], opts: [sample().opts[0]], facs: [sample().facs[0]], ui: { an: {} } }; S.opts[0].label = 'Option 1'; delete el.dataset.sure; el.textContent = 'New'; }
-  else if (act === 'example') { S = sample(); }
+  else if (act === 'new') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again: clears everything'; setTimeout(() => { delete el.dataset.sure; el.textContent = 'New'; }, 4000); return; } S = blank(); delete el.dataset.sure; el.textContent = 'New'; }
   else return;
   commit(true);
 });
