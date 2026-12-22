@@ -43,6 +43,7 @@ nav a{flex:none;color:var(--pr);text-decoration:none;padding:10px 14px;border-bo
 nav a:hover{border-bottom-color:var(--line)}
 nav a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--prd)}
 nav a:focus-visible{outline:2px solid var(--pr)}
+.notes .nl{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.notes .nl:first-of-type{margin-top:0}.notes textarea{white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.5}
 footer.site{border-top:1px solid var(--line);padding:22px max(3vw,16px) 28px;text-align:center;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.083em}
 footer.site a{color:var(--pr)}
 #view{padding:20px max(3vw,16px) 48px;max-width:1440px;margin:0 auto}
@@ -695,7 +696,7 @@ function renderTests() {
       <textarea id="tests.${i}.data" data-b="tests.${i}.data" data-lazy rows="8" spellcheck="false">${esc(t.data)}</textarea>
       <div class="btns"><label class="file">Load CSV or text file<input type="file" accept=".csv,.txt,.tsv" data-act="load-data"></label><button class="ghost" data-act="copy-calc">Copy calculated table</button></div>
     </details>
-    <div class="panel"><h3>Notes</h3><textarea id="tests.${i}.notes" data-b="tests.${i}.notes" data-lazy rows="3">${esc(t.notes || '')}</textarea></div>
+    <div class="panel notes"><h3>Notes</h3><label class="nl" for="tests.${i}.notes">Description of test, including challenges and observations</label><textarea id="tests.${i}.notes" data-b="tests.${i}.notes" data-lazy rows="4">${esc(t.notes || '')}</textarea><label class="nl" for="tests.${i}.discussion">Discussion of results</label><textarea id="tests.${i}.discussion" data-b="tests.${i}.discussion" data-lazy rows="4">${esc(t.discussion || '')}</textarea></div>
   </section></div>`;
 }
 
@@ -1150,7 +1151,7 @@ function ratingTSV(f, sep = '\t') {
 }
 function report() {
   const tr = (l, v) => `<tr><td>${l}</td><td>${v}</td></tr>`;
-  const tests = S.tests.map(t => `<h2>${esc(t.name)} <small>${t.type === 'pit' ? 'Test pit' : 'Test well'} · ${esc(t.date)}</small></h2><table>${t.ans.map(a => { const r = resultFor(t, a); return r.err ? tr(esc(a.label), esc(r.err)) : tr(esc(a.label), `SS ${a.ss} min · H ${fmt(r.H)} ft · Q ${in1(r.Qgpm)} gpm · ${r.method} · C ${fmt(r.C)} · α* ${fmt(r.a)} 1/ft · <b>Kb ${fmt(r.Kb)} ft/d</b> · Mtest ${fmt(r.Mtest)} · Msoil ${fmt(r.Msoil)}`); }).join('')}</table>${t.notes ? `<p>${esc(t.notes)}</p>` : ''}`).join('');
+  const tests = S.tests.map(t => `<h2>${esc(t.name)} <small>${t.type === 'pit' ? 'Test pit' : 'Test well'} · ${esc(t.date)}</small></h2><table>${t.ans.map(a => { const r = resultFor(t, a); return r.err ? tr(esc(a.label), esc(r.err)) : tr(esc(a.label), `SS ${a.ss} min · H ${fmt(r.H)} ft · Q ${in1(r.Qgpm)} gpm · ${r.method} · C ${fmt(r.C)} · α* ${fmt(r.a)} 1/ft · <b>Kb ${fmt(r.Kb)} ft/d</b> · Mtest ${fmt(r.Mtest)} · Msoil ${fmt(r.Msoil)}`); }).join('')}</table>${t.notes ? `<h3>Description of test, including challenges and observations</h3><p>${esc(t.notes)}</p>` : ''}${t.discussion ? `<h3>Discussion of results</h3><p>${esc(t.discussion)}</p>` : ''}`).join('');
   const opts = S.opts.map(o => { const x = optResolved(o), c = x.c; return tr(esc(o.label), `Kb ${fmt(x.o.Kb)} · CFf ${fmt(c.CFf)} · CFr ${fmt(c.CFr)} · CFu ${fmt(c.CFu)} · CFw ${fmt(c.CFw)} · CFm ${c.CFm === null ? 'MA' : fmt(c.CFm)} · CFc ${fmt(c.CFc)} · <b>Kd ${fmt(c.Kd)} ft/d (${in2(c.Kd * 12 / 24)} in/hr)</b>`); }).join('');
   const facs = S.facs.map(f => { const R = facResolved(f); return `<h3>${esc(f.name)}</h3><p>Kd ${fmt(R.f.Kd)} ft/d · Hmax ${fmt(+f.Hmax)} ft${f.type === 'horizontal' ? ` · <b>design rate ${in2(R.r.design.I)} in/hr</b>` : ''} · max Q ${fmt(R.r.maxQ, 4)} cfs (${in1(R.r.maxQ * 448.8)} gpm)</p><pre>${esc(ratingTSV(f, '  |  '))}</pre>`; }).join('');
   const mr = E.mounding(S.mound);
@@ -1192,7 +1193,7 @@ document.addEventListener('click', e => {
     const id = uid(), pit = el.dataset.type === 'pit';
     S.tests.push({ id, type: el.dataset.type, name: pit ? `TP-${S.tests.length + 1}` : `B-${S.tests.length + 1}`, date: usDate(new Date().toISOString().slice(0, 10)), data: '',
       p: defaultP(el.dataset.type),
-      ans: [{ id: 'a1', label: 'Steady-state test', ss: 360, start: 0, end: null }], notes: '' });
+      ans: [{ id: 'a1', label: 'Steady-state test', ss: 360, start: 0, end: null }], notes: '', discussion: '' });
     S.ui.test = id; S.ui.an[id] = 'a1';
   }
   else if (act === 'del-test') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again to delete'; return; } S.tests = S.tests.filter(x => x !== t); S.ui.test = S.tests[0]?.id; }
@@ -1202,7 +1203,7 @@ document.addEventListener('click', e => {
       let name = (s.name || s.sheet).trim(), k = 2; const base = name;
       while (S.tests.some(t => t.name === name)) name = `${base} (${k++})`;
       const id = uid();
-      S.tests.push({ id, type: s.type, name, date: s.date, data: s.data, p: defaultP(s.type), ans: [{ id: 'a1', label: 'Steady-state test', ss: s.ss, start: s.start, end: null }], notes: '' });
+      S.tests.push({ id, type: s.type, name, date: s.date, data: s.data, p: defaultP(s.type), ans: [{ id: 'a1', label: 'Steady-state test', ss: s.ss, start: s.start, end: null }], notes: '', discussion: '' });
       S.ui.an[id] = 'a1'; last = last || id;
     }
     const n = pendingImport.sheets.filter(s => s.include && s.n).length;
