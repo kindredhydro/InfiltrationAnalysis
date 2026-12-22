@@ -4,6 +4,7 @@ A browser app from Kindred Hydro for analyzing stormwater infiltration field tes
 
 ## What it does
 
+- **Site information:** per-test site, access, traffic, safety and hydrant details, matching the Tested Drywells tracking workbook. Downloadable as CSV.
 - **Field tests (Kb):** pit and well tests, from pasted logger data or an imported Excel workbook (one test per sheet). It calculates bulk hydraulic conductivity, the shape factor, α*, M<sub>test</sub> and M<sub>soil</sub>.
 - **Determining the USCS class** and **Selecting the soil type**, following Section 4.1 of the guide.
 - **Design Kd:** applies the flow, recharge, test well, mounding, clogging and uncertainty correction factors.

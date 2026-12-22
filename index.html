@@ -44,6 +44,7 @@ nav a:hover{border-bottom-color:var(--line)}
 nav a.on{color:var(--ink);font-weight:600;border-bottom-color:var(--prd)}
 nav a:focus-visible{outline:2px solid var(--pr)}
 .notes .nl{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}.notes .nl:first-of-type{margin-top:0}.notes textarea{white-space:pre-wrap;font:inherit;font-size:15px;line-height:1.5}
+.sf textarea{font:inherit;font-size:15px;line-height:1.45}.sf .fi>em.mut{white-space:normal;font-size:12px}
 footer.site{border-top:1px solid var(--line);padding:22px max(3vw,16px) 28px;text-align:center;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.083em}
 footer.site a{color:var(--pr)}
 #view{padding:20px max(3vw,16px) 48px;max-width:1440px;margin:0 auto}
@@ -212,7 +213,7 @@ ol li{margin-bottom:8px;font-size:15px}
       <button data-act="report">Summary report</button>
     </div>
   </div>
-  <nav><a href="#tests">Field tests (K<sub>b</sub>)</a><a href="#uscs">Determining the USCS class</a><a href="#sorption">Selecting the soil type</a><a href="#kd">Design K<sub>d</sub></a><a href="#capacity">Facility capacity</a><a href="#mounding">Mounding screening</a><a href="#reference">Lookup Tables</a></nav>
+  <nav><a href="#tests">Field tests (K<sub>b</sub>)</a><a href="#site">Site information</a><a href="#uscs">Determining the USCS class</a><a href="#sorption">Selecting the soil type</a><a href="#kd">Design K<sub>d</sub></a><a href="#capacity">Facility capacity</a><a href="#mounding">Mounding screening</a><a href="#reference">Lookup Tables</a></nav>
 </header>
 <main id="view"></main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -629,8 +630,59 @@ function importPanel() {
 }
 
 // ---------- Views ----------
-const VIEWS = { tests: 'Field tests (Kb)', sorption: 'Selecting the soil type', uscs: 'Determining the USCS class', kd: 'Design Kd', capacity: 'Facility capacity', mounding: 'Mounding screening', reference: 'Lookup Tables' };
+const VIEWS = { tests: 'Field tests (Kb)', site: 'Site information', sorption: 'Selecting the soil type', uscs: 'Determining the USCS class', kd: 'Design Kd', capacity: 'Facility capacity', mounding: 'Mounding screening', reference: 'Lookup Tables' };
 function view() { const h = location.hash.slice(1); return VIEWS[h] ? h : 'tests'; }
+
+// ---------- Site information (fields from the "Tested Drywells" tracking workbook) ----------
+// Each entry: [key, column heading, kind]. kind: t = text, a = long text, yn = Y/N with notes, n = number, date = test date, kb = from analysis
+const SITE_GROUPS = [
+  ['Test record', [
+    ['date', 'Date', 'date'], ['site', 'Site', 't'], ['performed', 'Infiltration Testing Performed (Y/N)', 'yn'], ['kb', 'Kb (ft/day)', 'kb'],
+    ['sccwr', 'Candidate for SCCWR', 't'], ['watershed', 'Watershed', 'ws'], ['student', 'Student', 't'], ['lead', 'Senior Lead', 't'],
+    ['contact', 'Site Contact', 'a'], ['summary', 'Summary', 'a']]],
+  ['Drywell and location', [
+    ['owner', 'Owner', 't'], ['plans', 'Plans', 'yn'], ['year', 'Year of Installation', 't'], ['address', 'Address', 't'],
+    ['municipality', 'Municipality', 't'], ['coords', 'Approximate Coordinates', 't'], ['wellDepth', 'Depth of Well', 't'],
+    ['gwDepth', 'Depth to Groundwater', 't'], ['geology', 'Geology', 't'], ['soilLA', 'Soil Type (LA County)', 't']]],
+  ['Access, traffic and safety', [
+    ['access', 'Access to Drywell', 'a'], ['traffic', 'Traffic Control (Y/N)', 'yn'], ['flagger', 'Flagger Required (Y/N)', 'yn'],
+    ['hoses', 'No. Hoses Required', 't'], ['ramps', 'Hose Ramps Required (Y/N, #)', 'yn'], ['magnet', 'PVC Lid Requires Magnet for Removal? (Y/N)', 'yn'],
+    ['barologger', 'Barologger', 't'], ['er', 'Nearest Emergency Room', 'a'], ['restroom', 'Closest Restroom', 'a']]],
+  ['Water supply', [
+    ['hydrantDist', 'Distance to Hydrant', 't'], ['driveways', 'Driveway Crossings', 't'], ['hydrantLoc', 'Hydrant Location', 'a'],
+    ['hydrantCoords', 'Hydrant Coordinates', 't'], ['hydrantPermit', 'Hydrant Permit', 't']]],
+];
+const SITE_FIELDS = SITE_GROUPS.flatMap(g => g[1]);
+const WATERSHEDS = ['', 'CSMB', 'LLAR', 'LSGR', 'NSMB', 'RH', 'SCR', 'SSMB', 'ULAR', 'USGR'].map(w => [w, w]);
+function testKb(t) { const an = t.ans.find(a => a.id === S.ui.an[t.id]) || t.ans[0]; const r = an ? resultFor(t, an) : {}; return r.Kb; }
+function siteValue(t, key) { if (key === 'date') return t.date || ''; if (key === 'kb') { const k = testKb(t); return k === undefined ? '' : fmt(k); } return (t.site || {})[key] ?? ''; }
+function renderSite() {
+  const t = S.tests.find(x => x.id === S.ui.test) || S.tests[0];
+  const list = S.tests.map(x => `<button class="ti ${t && x.id === t.id ? 'on' : ''}" data-act="pick-test" data-id="${esc(x.id)}"><span>${esc(x.name || 'Untitled')}<small>${esc((x.site || {}).site || (x.type === 'pit' ? 'Test pit' : 'Test well'))}${x.date ? ' · ' + esc(x.date) : ''}</small></span></button>`).join('');
+  const side = `<aside class="side"><h2>Tests</h2>${list || '<p class="mut">No tests yet.</p>'}${S.tests.length ? '<div class="btns"><button class="ghost" data-act="csv-site">Download all as CSV</button></div><p class="mut">Same columns as the Tested Drywells workbook, one row per test.</p>' : ''}</aside>`;
+  if (!t) return `<div class="split">${side}<section class="main"><p class="mut">Add a test on <a href="#tests">Field tests</a> first. Site information is kept with each test.</p></section></div>`;
+  const i = S.tests.indexOf(t); t.site = t.site || {};
+  const K = k => `tests.${i}.site.${k}`;
+  const field = ([k, label, kind]) => {
+    const v = t.site[k] ?? '';
+    let f;
+    if (kind === 'date') f = `<input type="text" id="tests.${i}.date" data-b="tests.${i}.date" data-lazy data-date value="${esc(t.date || '')}" placeholder="MM/DD/YYYY" aria-label="Date">`;
+    else if (kind === 'kb') { const kb = testKb(t); f = `<b class="lk">${kb === undefined ? "–" : fmt(kb)}</b>`; }
+    else if (kind === 'ws') f = sel(K(k), v, WATERSHEDS.some(w => w[0] === v) ? WATERSHEDS : WATERSHEDS.concat([[v, v]]), { label });
+    else if (kind === 'a') f = `<textarea id="${K(k)}" data-b="${K(k)}" data-lazy rows="2" aria-label="${esc(label)}">${esc(v)}</textarea>`;
+    else f = `<input type="text" id="${K(k)}" data-b="${K(k)}" data-lazy value="${esc(v)}" ${kind === 'yn' ? 'list="yn-list" placeholder="Y or N"' : ''} aria-label="${esc(label)}">`;
+    return `<label class="f sf ${kind === 'a' ? 'wide' : ''}"><span>${esc(label)}</span><span class="fi">${f}</span></label>`;
+  };
+  const panels = SITE_GROUPS.map(([g, fs]) => `<div class="panel"><h3>${g}</h3>${fs.map(field).join('')}</div>`).join('');
+  return `<div class="split">${side}<section class="main"><div class="th"><div><h2>Site information: ${esc(t.name || 'Untitled')}</h2>
+    <p class="mut">Fields from the Tested Drywells tracking workbook, saved with this test. Date is the test date, and K<sub>b</sub> comes from the selected analysis on <a href="#tests">Field tests</a>.</p></div></div>
+    <datalist id="yn-list"><option value="Y"><option value="N"></datalist>
+    <div class="cols">${panels}</div></section></div>`;
+}
+function siteCSV() {
+  const q = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  return [['Test'].concat(SITE_FIELDS.map(f => f[1])).map(q).join(',')].concat(S.tests.map(t => [t.name].concat(SITE_FIELDS.map(f => siteValue(t, f[0]))).map(q).join(','))).join('\n');
+}
 
 function renderTests() {
   let t = S.tests.find(x => x.id === S.ui.test) || S.tests[0];
@@ -1115,7 +1167,7 @@ function render() {
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
   $('#pname').value = S.name;
   const a = document.activeElement, id = a && a.id, ss = a && a.selectionStart, se = a && a.selectionEnd, raw = a && a.hasAttribute && a.hasAttribute('data-num') ? a.value : null;
-  $('#view').innerHTML = { tests: renderTests, kd: renderKd, capacity: renderCapacity, mounding: renderMounding, reference: renderReference, sorption: renderSorption, uscs: renderUSCS }[v]();
+  $('#view').innerHTML = { tests: renderTests, site: renderSite, kd: renderKd, capacity: renderCapacity, mounding: renderMounding, reference: renderReference, sorption: renderSorption, uscs: renderUSCS }[v]();
   if (id) { const e = document.getElementById(id); if (e && e !== a) { if (raw !== null) e.value = raw; e.focus(); try { if (ss !== null && e.setSelectionRange) e.setSelectionRange(ss, se); } catch (er) {} } }
   drawTestChart(); drawRating();
 }
@@ -1151,7 +1203,7 @@ function ratingTSV(f, sep = '\t') {
 }
 function report() {
   const tr = (l, v) => `<tr><td>${l}</td><td>${v}</td></tr>`;
-  const tests = S.tests.map(t => `<h2>${esc(t.name)} <small>${t.type === 'pit' ? 'Test pit' : 'Test well'} · ${esc(t.date)}</small></h2><table>${t.ans.map(a => { const r = resultFor(t, a); return r.err ? tr(esc(a.label), esc(r.err)) : tr(esc(a.label), `SS ${a.ss} min · H ${fmt(r.H)} ft · Q ${in1(r.Qgpm)} gpm · ${r.method} · C ${fmt(r.C)} · α* ${fmt(r.a)} 1/ft · <b>Kb ${fmt(r.Kb)} ft/d</b> · Mtest ${fmt(r.Mtest)} · Msoil ${fmt(r.Msoil)}`); }).join('')}</table>${t.notes ? `<h3>Description of test, including challenges and observations</h3><p>${esc(t.notes)}</p>` : ''}${t.discussion ? `<h3>Discussion of results</h3><p>${esc(t.discussion)}</p>` : ''}`).join('');
+  const tests = S.tests.map(t => `<h2>${esc(t.name)} <small>${t.type === 'pit' ? 'Test pit' : 'Test well'} · ${esc(t.date)}</small></h2><table>${t.ans.map(a => { const r = resultFor(t, a); return r.err ? tr(esc(a.label), esc(r.err)) : tr(esc(a.label), `SS ${a.ss} min · H ${fmt(r.H)} ft · Q ${in1(r.Qgpm)} gpm · ${r.method} · C ${fmt(r.C)} · α* ${fmt(r.a)} 1/ft · <b>Kb ${fmt(r.Kb)} ft/d</b> · Mtest ${fmt(r.Mtest)} · Msoil ${fmt(r.Msoil)}`); }).join('')}</table>${(() => { const rows = SITE_FIELDS.filter(f => f[2] !== 'date' && f[2] !== 'kb' && String(siteValue(t, f[0])).trim()); return rows.length ? `<h3>Site information</h3><table>${rows.map(f => tr(esc(f[1]), esc(siteValue(t, f[0])))).join('')}</table>` : ''; })()}${t.notes ? `<h3>Description of test, including challenges and observations</h3><p>${esc(t.notes)}</p>` : ''}${t.discussion ? `<h3>Discussion of results</h3><p>${esc(t.discussion)}</p>` : ''}`).join('');
   const opts = S.opts.map(o => { const x = optResolved(o), c = x.c; return tr(esc(o.label), `Kb ${fmt(x.o.Kb)} · CFf ${fmt(c.CFf)} · CFr ${fmt(c.CFr)} · CFu ${fmt(c.CFu)} · CFw ${fmt(c.CFw)} · CFm ${c.CFm === null ? 'MA' : fmt(c.CFm)} · CFc ${fmt(c.CFc)} · <b>Kd ${fmt(c.Kd)} ft/d (${in2(c.Kd * 12 / 24)} in/hr)</b>`); }).join('');
   const facs = S.facs.map(f => { const R = facResolved(f); return `<h3>${esc(f.name)}</h3><p>Kd ${fmt(R.f.Kd)} ft/d · Hmax ${fmt(+f.Hmax)} ft${f.type === 'horizontal' ? ` · <b>design rate ${in2(R.r.design.I)} in/hr</b>` : ''} · max Q ${fmt(R.r.maxQ, 4)} cfs (${in1(R.r.maxQ * 448.8)} gpm)</p><pre>${esc(ratingTSV(f, '  |  '))}</pre>`; }).join('');
   const mr = E.mounding(S.mound);
@@ -1222,6 +1274,7 @@ document.addEventListener('click', e => {
   else if (act === 'add-fac') { const d = sample().facs.find(f => f.type === el.dataset.type); const n = { ...d, id: uid(), name: (el.dataset.type === 'horizontal' ? 'Facility ' : 'Drywell ') + (S.facs.length + 1) }; S.facs.push(n); S.ui.fac = n.id; }
   else if (act === 'del-fac') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again to delete'; return; } S.facs = S.facs.filter(f => f.id !== S.ui.fac); S.ui.fac = S.facs[0]?.id; }
   else if (act === 'copy-rating') { const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; return copy(ratingTSV(f), 'Rating table'); }
+  else if (act === 'csv-site') { return download(slug(S.name) + '-site-information.csv', siteCSV(), 'text/csv'); }
   else if (act === 'csv-rating') { const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; return download(slug(f.name) + '-rating.csv', ratingTSV(f, ','), 'text/csv'); }
   else if (act === 'copy-calc') {
     const rows = E.prepRows(E.parseData(t.data).rows, +t.p.corr || 0); let F = 0;
