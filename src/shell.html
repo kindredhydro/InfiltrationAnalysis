@@ -82,7 +82,7 @@ textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 .kbh span{font-size:14px;color:var(--mut)}
 .kbh b{font-size:clamp(28px,3.4vw,40px);color:var(--pr);line-height:1;font-variant-numeric:tabular-nums}
 .tn{display:flex;gap:10px;flex-wrap:wrap}
-.dwsel select{font-size:15px;max-width:min(320px,70vw)}
+.dwrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:6px 0 10px}.dwrow .f.wide{flex:1 1 320px;max-width:520px;margin:0}.dwrow select{width:100%;font-size:15px}
 .dwpick{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 20px;margin:4px 0 16px}.dwpick .f.wide{flex:1 1 320px;max-width:560px;margin:0}.dwpick .f.wide select{width:100%;font-size:16px}.dwpick .btns{margin:0}
 .dwlink{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.dwlink select{max-width:min(420px,100%)}
 .dwt{width:auto;min-width:min(520px,100%)}.dwt td:first-child,.dwt th:first-child,.dwt td:nth-child(2),.dwt th:nth-child(2),.dwt td:nth-child(3),.dwt th:nth-child(3){text-align:left!important}
@@ -217,7 +217,7 @@ ol li{margin-bottom:8px;font-size:15px}
       <button data-act="report">Summary report</button>
     </div>
   </div>
-  <nav><a href="#tests">Field tests (K<sub>b</sub>)</a><a href="#site">Site information</a><a href="#uscs">Determining the USCS class</a><a href="#sorption">Selecting the soil type</a><a href="#kd">Design K<sub>d</sub></a><a href="#capacity">Facility capacity</a><a href="#mounding">Mounding screening</a><a href="#reference">Lookup Tables</a></nav>
+  <nav><a href="#tests">Field tests (K<sub>b</sub>)</a><a href="#site">Drywell information</a><a href="#uscs">Determining the USCS class</a><a href="#sorption">Selecting the soil type</a><a href="#kd">Design K<sub>d</sub></a><a href="#capacity">Facility capacity</a><a href="#mounding">Mounding screening</a><a href="#reference">Lookup Tables</a></nav>
 </header>
 <main id="view"></main>
 <div id="toast" role="status" aria-live="polite"></div>
