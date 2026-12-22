@@ -41,8 +41,22 @@ function usDate(v) {
   return v;
 }
 const KEY = 'infiltration-workbook-v1';
+const SEED_DRYWELLS = [];
+// Drywells hold the site information; several tests can point at the same drywell (t.dw).
+function migrate(o) {
+  o.drywells = o.drywells || [];
+  if (!o.drywells.length) {
+    (o.tests || []).forEach(t => { const st = t.site || {}; if (Object.keys(st).some(k => String(st[k] ?? '').trim() !== '') && !t.dw) { const d = { id: uid(), site: { ...st } }; o.drywells.push(d); t.dw = d.id; } });
+    if (!o.drywells.length && SEED_DRYWELLS.length && !o.seeded) o.drywells = SEED_DRYWELLS.map(x => ({ id: uid(), site: { ...x } }));
+    o.seeded = true;
+  }
+  (o.tests || []).forEach(t => { delete t.site; });
+  o.ui = o.ui || { an: {} };
+  return o;
+}
 let S;
 try { S = JSON.parse(localStorage.getItem(KEY)) || blank(); } catch (e) { S = blank(); }
+migrate(S);
 (S.tests || []).forEach(t => t.date = usDate(t.date));
 (S.opts || []).forEach(o => o.facility = E.facName(o.facility));
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -186,6 +200,7 @@ function view() { const h = location.hash.slice(1); return VIEWS[h] ? h : 'tests
 const SITE_GROUPS = [
   ['Test record', [
     ['date', 'Date', 'date'], ['site', 'Site', 't'], ['performed', 'Infiltration Testing Performed (Y/N)', 'yn'], ['kb', 'Kb (ft/day)', 'kb'],
+    ['wbDate', 'Date (tracking workbook)', 't'], ['wbKb', 'Kb (ft/day, tracking workbook)', 't'],
     ['sccwr', 'Candidate for SCCWR', 't'], ['watershed', 'Watershed', 'ws'], ['student', 'Student', 't'], ['lead', 'Senior Lead', 't'],
     ['contact', 'Site Contact', 'a'], ['summary', 'Summary', 'a']]],
   ['Drywell and location', [
@@ -203,33 +218,80 @@ const SITE_GROUPS = [
 const SITE_FIELDS = SITE_GROUPS.flatMap(g => g[1]);
 const WATERSHEDS = ['', 'CSMB', 'LLAR', 'LSGR', 'NSMB', 'RH', 'SCR', 'SSMB', 'ULAR', 'USGR'].map(w => [w, w]);
 function testKb(t) { const an = t.ans.find(a => a.id === S.ui.an[t.id]) || t.ans[0]; const r = an ? resultFor(t, an) : {}; return r.Kb; }
-function siteValue(t, key) { if (key === 'date') return t.date || ''; if (key === 'kb') { const k = testKb(t); return k === undefined ? '' : fmt(k); } return (t.site || {})[key] ?? ''; }
+const dwOf = t => t && S.drywells.find(d => d.id === t.dw);
+const dwName = d => (d.site.site || '').trim() || 'Unnamed drywell';
+function siteValue(t, key) { if (key === 'date') return t.date || ''; if (key === 'kb') { const k = testKb(t); return k === undefined ? '' : fmt(k); } const d = dwOf(t); return d ? (d.site[key] ?? '') : ''; }
+function dwOptions(withNone) { return (withNone ? [['', '(not assigned)']] : []).concat(S.drywells.map(d => [d.id, dwName(d) + (d.site.municipality ? ' · ' + d.site.municipality : '')])); }
 function renderSite() {
-  const t = S.tests.find(x => x.id === S.ui.test) || S.tests[0];
-  const list = S.tests.map(x => `<button class="ti ${t && x.id === t.id ? 'on' : ''}" data-act="pick-test" data-id="${esc(x.id)}"><span>${esc(x.name || 'Untitled')}<small>${esc((x.site || {}).site || (x.type === 'pit' ? 'Test pit' : 'Test well'))}${x.date ? ' · ' + esc(x.date) : ''}</small></span></button>`).join('');
-  const side = `<aside class="side"><h2>Tests</h2>${list || '<p class="mut">No tests yet.</p>'}${S.tests.length ? '<div class="btns"><button class="ghost" data-act="csv-site">Download all as CSV</button></div><p class="mut">Same columns as the Tested Drywells workbook, one row per test.</p>' : ''}</aside>`;
-  if (!t) return `<div class="split">${side}<section class="main"><p class="mut">Add a test on <a href="#tests">Field tests</a> first. Site information is kept with each test.</p></section></div>`;
-  const i = S.tests.indexOf(t); t.site = t.site || {};
-  const K = k => `tests.${i}.site.${k}`;
+  const d = S.drywells.find(x => x.id === S.ui.dw) || S.drywells[0];
+  const tools = `<div class="btns"><button data-act="add-dw">Add drywell</button><label class="file ghost">Import tracking workbook<input type="file" accept=".xlsx,.xls" data-act="import-dw"></label>${S.drywells.length ? '<button class="ghost" data-act="csv-site">Download all as CSV</button>' : ''}${d ? `<button class="ghost" data-act="del-dw">Delete drywell</button>` : ''}</div>`;
+  if (!d) return `<section class="main solo"><div class="th"><div><h2>Site information</h2><p class="mut">No drywells yet. Add one, or import the Tested Drywells tracking workbook (one row per drywell).</p></div></div>${tools}</section>`;
+  const i = S.drywells.indexOf(d);
+  const K = k => `drywells.${i}.site.${k}`;
+  const tests = S.tests.filter(t => t.dw === d.id);
   const field = ([k, label, kind]) => {
-    const v = t.site[k] ?? '';
+    if (kind === 'date' || kind === 'kb') return '';
+    const v = d.site[k] ?? '';
     let f;
-    if (kind === 'date') f = `<input type="text" id="tests.${i}.date" data-b="tests.${i}.date" data-lazy data-date value="${esc(t.date || '')}" placeholder="MM/DD/YYYY" aria-label="Date">`;
-    else if (kind === 'kb') { const kb = testKb(t); f = `<b class="lk">${kb === undefined ? "–" : fmt(kb)}</b>`; }
-    else if (kind === 'ws') f = sel(K(k), v, WATERSHEDS.some(w => w[0] === v) ? WATERSHEDS : WATERSHEDS.concat([[v, v]]), { label });
+    if (kind === 'ws') f = sel(K(k), v, WATERSHEDS.some(w => w[0] === v) ? WATERSHEDS : WATERSHEDS.concat([[v, v]]), { label });
     else if (kind === 'a') f = `<textarea id="${K(k)}" data-b="${K(k)}" data-lazy rows="2" aria-label="${esc(label)}">${esc(v)}</textarea>`;
     else f = `<input type="text" id="${K(k)}" data-b="${K(k)}" data-lazy value="${esc(v)}" ${kind === 'yn' ? 'list="yn-list" placeholder="Y or N"' : ''} aria-label="${esc(label)}">`;
     return `<label class="f sf ${kind === 'a' ? 'wide' : ''}"><span>${esc(label)}</span><span class="fi">${f}</span></label>`;
   };
-  const panels = SITE_GROUPS.map(([g, fs]) => `<div class="panel"><h3>${g}</h3>${fs.map(field).join('')}</div>`).join('');
-  return `<div class="split">${side}<section class="main"><div class="th"><div><h2>Site information: ${esc(t.name || 'Untitled')}</h2>
-    <p class="mut">Fields from the Tested Drywells tracking workbook, saved with this test. Date is the test date, and K<sub>b</sub> comes from the selected analysis on <a href="#tests">Field tests</a>.</p></div></div>
+  const panels = SITE_GROUPS.map(([g, fs]) => `<div class="panel"><h3>${g === 'Test record' ? 'Site and testing' : g}</h3>${fs.map(field).join('')}</div>`).join('');
+  const trows = tests.map(t => { const kb = testKb(t); return `<tr><td><a href="#tests" data-act="pick-test" data-id="${esc(t.id)}">${esc(t.name || 'Untitled')}</a></td><td>${t.type === 'pit' ? 'Test pit' : 'Test well'}</td><td>${esc(t.date || '–')}</td><td class="r">${kb === undefined ? '–' : fmt(kb)}</td></tr>`; }).join('');
+  const others = S.tests.filter(t => t.dw !== d.id);
+  const link = others.length ? `<div class="dwlink"><select id="dw-link" aria-label="Test to assign">${others.map(t => `<option value="${esc(t.id)}">${esc(t.name || 'Untitled')}${t.date ? ' · ' + esc(t.date) : ''}${dwOf(t) ? ' (now ' + esc(dwName(dwOf(t))) + ')' : ''}</option>`).join('')}</select><button class="ghost" data-act="link-dw">Assign test to this drywell</button></div>` : '';
+  return `<section class="main solo"><div class="th"><div><h2>Site information</h2>
+    <p class="mut">Pick a drywell to view or update its information. Several tests can be assigned to the same drywell.</p></div></div>
+    <div class="dwpick"><label class="f wide"><span>Drywell</span><span class="fi">${selBase('ui.dw', d.id, dwOptions(false), { label: 'Drywell' })}</span></label>${tools}</div>
+    <div class="panel"><h3>Tests in this drywell</h3>${tests.length ? `<table class="num dwt"><tr><th>Test</th><th>Type</th><th>Date</th><th class="r">K<sub>b</sub> (ft/day)</th></tr>${trows}</table>` : '<p class="mut">No tests assigned yet. Choose this drywell on the Field tests page, or assign a test here.</p>'}${link}</div>
     <datalist id="yn-list"><option value="Y"><option value="N"></datalist>
-    <div class="cols">${panels}</div></section></div>`;
+    <div class="cols">${panels}</div></section>`;
 }
 function siteCSV() {
   const q = v => { v = String(v ?? ''); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-  return [['Test'].concat(SITE_FIELDS.map(f => f[1])).map(q).join(',')].concat(S.tests.map(t => [t.name].concat(SITE_FIELDS.map(f => siteValue(t, f[0]))).map(q).join(','))).join('\n');
+  const rows = [];
+  S.drywells.forEach(d => {
+    const ts = S.tests.filter(t => t.dw === d.id);
+    if (!ts.length) rows.push(['', ...SITE_FIELDS.map(f => f[0] === 'date' || f[0] === 'kb' ? '' : d.site[f[0]] ?? '')]);
+    ts.forEach(t => rows.push([t.name, ...SITE_FIELDS.map(f => siteValue(t, f[0]))]));
+  });
+  S.tests.filter(t => !dwOf(t)).forEach(t => rows.push([t.name, ...SITE_FIELDS.map(f => siteValue(t, f[0]))]));
+  return [['Test'].concat(SITE_FIELDS.map(f => f[1]))].concat(rows).map(r => r.map(q).join(',')).join('\n');
+}
+// Tracking workbook import: first sheet, header row with "Site", one row per drywell, stops at the first blank row.
+const normH = h => String(h ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+function rowsToDrywells(aoa) {
+  const hi = aoa.findIndex(r => (r || []).some(c => normH(c) === 'site'));
+  if (hi < 0) return [];
+  const hdr = aoa[hi].map(normH);
+  const col = {};
+  SITE_FIELDS.forEach(([k, label]) => { const L = normH(label); let j = hdr.findIndex(h => h && (h === L || L.startsWith(h) || h.startsWith(L))); if (j < 0 && k === 'performed') j = hdr.findIndex(h => h.startsWith('infiltration testing')); if (j >= 0) col[k] = j; });
+  const p2 = n => String(n).padStart(2, '0');
+  const cell = (v, k) => { if (v === null || v === undefined) return ''; if (v instanceof Date) return `${p2(v.getMonth() + 1)}/${p2(v.getDate())}/${v.getFullYear()}`; if (k === 'date' && typeof v === 'number' && v > 20000) { const d = new Date(Math.round((v - 25569) * 864e5)); return `${p2(d.getUTCMonth() + 1)}/${p2(d.getUTCDate())}/${d.getUTCFullYear()}`; } return String(v).trim(); };
+  const out = [];
+  for (let r = hi + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    if (!row.some(c => c !== null && c !== undefined && String(c).trim() !== '')) { if (out.length) break; else continue; }
+    const site = {};
+    Object.entries(col).forEach(([k, j]) => { const v = cell(row[j], k); if (k === 'date') { if (v) site.wbDate = v; } else if (k === 'kb') { if (v) site.wbKb = v; } else if (v) site[k] = v; });
+    if (site.site) out.push(site);
+  }
+  return out;
+}
+async function importDrywells(file) {
+  try {
+    const X = await loadXLSX();
+    const wb = X.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    const aoa = X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, blankrows: true, defval: null });
+    const list = rowsToDrywells(aoa);
+    if (!list.length) return toast('No drywell rows were found. The first sheet needs a header row with a "Site" column.');
+    let added = 0, updated = 0;
+    list.forEach(site => { const d = S.drywells.find(x => normH(x.site.site) === normH(site.site)); if (d) { Object.assign(d.site, site); updated++; } else { S.drywells.push({ id: uid(), site }); added++; } });
+    if (!S.ui.dw && S.drywells[0]) S.ui.dw = S.drywells[0].id;
+    commit(true); toast(`Imported ${added} new drywell${added === 1 ? '' : 's'}${updated ? `, updated ${updated}` : ''}`);
+  } catch (e) { toast('Could not read that workbook: ' + (e.message || e)); }
 }
 
 function renderTests() {
@@ -278,7 +340,7 @@ function renderTests() {
   }).join('');
   return `${importPanel()}<div class="split">${side}<section class="main">
     <div class="th">
-      <div class="tn">${inp(`tests.${i}.name`, t.name, { text: true, label: 'Test name' })}<label class="dt"><span>Date of test</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="MM/DD/YYYY" id="tests.${i}.date" data-b="tests.${i}.date" data-lazy data-date value="${esc(t.date)}" aria-label="Date of test (MM/DD/YYYY)"></label></div>
+      <div class="tn">${inp(`tests.${i}.name`, t.name, { text: true, label: 'Test name' })}<label class="dt"><span>Date of test</span><input type="text" inputmode="numeric" autocomplete="off" placeholder="MM/DD/YYYY" id="tests.${i}.date" data-b="tests.${i}.date" data-lazy data-date value="${esc(t.date)}" aria-label="Date of test (MM/DD/YYYY)"></label><label class="dt dwsel"><span>Drywell</span>${selBase(`tests.${i}.dw`, t.dw || '', dwOptions(true), { label: 'Drywell' })}</label></div>
       ${(() => { const r = an ? resultFor(t, an) : {}; return r.Kb !== undefined ? `<div class="kbh"><span>K<sub>b</sub>, ${esc(an.label)}</span><b>${fmt(r.Kb)}</b><span>ft/day</span></div>` : ''; })()}
       <button class="ghost" data-act="del-test">Delete test</button>
     </div>
@@ -822,6 +884,9 @@ document.addEventListener('click', e => {
   else if (act === 'add-fac') { const d = sample().facs.find(f => f.type === el.dataset.type); const n = { ...d, id: uid(), name: (el.dataset.type === 'horizontal' ? 'Facility ' : 'Drywell ') + (S.facs.length + 1) }; S.facs.push(n); S.ui.fac = n.id; }
   else if (act === 'del-fac') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again to delete'; return; } S.facs = S.facs.filter(f => f.id !== S.ui.fac); S.ui.fac = S.facs[0]?.id; }
   else if (act === 'copy-rating') { const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; return copy(ratingTSV(f), 'Rating table'); }
+  else if (act === 'add-dw') { const n = { id: uid(), site: { site: 'New drywell ' + (S.drywells.length + 1) } }; S.drywells.push(n); S.ui.dw = n.id; }
+  else if (act === 'del-dw') { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Click again to delete'; return; } const id = (S.drywells.find(x => x.id === S.ui.dw) || S.drywells[0]).id; S.drywells = S.drywells.filter(x => x.id !== id); S.tests.forEach(t => { if (t.dw === id) t.dw = ''; }); S.ui.dw = S.drywells[0] ? S.drywells[0].id : ''; }
+  else if (act === 'link-dw') { const tt = S.tests.find(x => x.id === $('#dw-link').value), d = S.drywells.find(x => x.id === S.ui.dw) || S.drywells[0]; if (tt && d) tt.dw = d.id; }
   else if (act === 'csv-site') { return download(slug(S.name) + '-site-information.csv', siteCSV(), 'text/csv'); }
   else if (act === 'csv-rating') { const f = S.facs.find(x => x.id === S.ui.fac) || S.facs[0]; return download(slug(f.name) + '-rating.csv', ratingTSV(f, ','), 'text/csv'); }
   else if (act === 'copy-calc') {
@@ -837,6 +902,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const inpEl = e.target;
+  if (inpEl.dataset && inpEl.dataset.act === 'import-dw' && inpEl.files[0]) { importDrywells(inpEl.files[0]); inpEl.value = ''; }
   if (inpEl.dataset && inpEl.dataset.act === 'import-wb' && inpEl.files[0]) { readWorkbook(inpEl.files[0]); inpEl.value = ''; }
   if (inpEl.dataset && inpEl.dataset.imp && pendingImport) {
     const [k, f] = inpEl.dataset.imp.split('.'); pendingImport.sheets[+k][f] = inpEl.type === 'checkbox' ? inpEl.checked : inpEl.value;
@@ -846,7 +912,7 @@ document.addEventListener('change', e => {
     inpEl.files[0].text().then(txt => { const t = S.tests.find(x => x.id === S.ui.test); t.data = txt; commit(true); toast(`Loaded ${E.parseData(txt).rows.length} readings`); });
   }
   if (inpEl.id === 'openfile' && inpEl.files[0]) {
-    inpEl.files[0].text().then(txt => { try { const o = JSON.parse(txt); if (!o.tests || !o.opts) throw 0; S = o; S.ui = S.ui || { an: {} }; S.tests.forEach(t => t.date = usDate(t.date)); S.opts.forEach(o => o.facility = E.facName(o.facility)); commit(true); toast('Opened ' + (S.name || 'project')); } catch (er) { toast('That file is not a saved infiltration project.'); } inpEl.value = ''; });
+    inpEl.files[0].text().then(txt => { try { const o = JSON.parse(txt); if (!o.tests || !o.opts) throw 0; S = migrate(o); S.ui = S.ui || { an: {} }; S.tests.forEach(t => t.date = usDate(t.date)); S.opts.forEach(o => o.facility = E.facName(o.facility)); commit(true); toast('Opened ' + (S.name || 'project')); } catch (er) { toast('That file is not a saved infiltration project.'); } inpEl.value = ''; });
   }
   if (inpEl.dataset && inpEl.dataset.mix) { const k = inpEl.dataset.mix; S.sorp.mix = inpEl.checked ? [...new Set([...S.sorp.mix, k])] : S.sorp.mix.filter(x => x !== k); save(); setTimeout(render, 0); }
   if (inpEl.name === 'mode') { S.mode = inpEl.value; commit(true); }
